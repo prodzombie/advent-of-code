@@ -4,8 +4,8 @@ My Advent of Code solutions, organized by year and language.
 
 | Year | Language | Project |
 | --- | --- | --- |
-| 2025 | Zig | [Days 1–12](solutions/2025/zig/) |
-| 2026 | Haskell | [Cabal scaffold](solutions/2026/haskell/) |
+| 2025 | Zig | [Days 1–12](2025/zig/) |
+| 2026 | Haskell | [Cabal scaffold](2026/haskell/) |
 
 Each project has its own build and test commands. Download your personal inputs
 from [Advent of Code](https://adventofcode.com/) and use the paths below.
@@ -15,7 +15,7 @@ from [Advent of Code](https://adventofcode.com/) and use the paths below.
 Use Zig 0.15.2 on your `PATH`.
 
 ```sh
-cd solutions/2025/zig
+cd 2025/zig
 zig build
 zig build test
 zig build run -- 1
@@ -37,7 +37,7 @@ Bash 4 or later.
 Use GHC 9.6 or later and Cabal.
 
 ```sh
-cd solutions/2026/haskell
+cd 2026/haskell
 cabal build
 cabal test
 cabal run aoc2026
