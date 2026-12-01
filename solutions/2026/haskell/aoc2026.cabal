@@ -13,7 +13,7 @@ library
   hs-source-dirs: src
   build-depends: array
   build-depends: containers
-  exposed-modules: Day01
+  exposed-modules: Day01.Solution
                    Aoc.Utils
                    Aoc.Solution
                    Aoc.LinAlg

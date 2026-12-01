@@ -44,9 +44,9 @@ cabal run aoc2026
 cabal run aoc2026 -- /path/to/sample.txt
 ```
 
-The executable defaults to `inputs/2026/day01.txt` from the repository root.
-Day 1 currently reports that the solver is pending. The sample test runs
-without a personal input file.
+Save the Day 1 input as `src/Day01/input.txt` from the Haskell project
+directory, beside `src/Day01/Solution.hs`. The sample test runs without a
+personal input file.
 
 ## Local tool paths
 

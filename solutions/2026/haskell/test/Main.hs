@@ -1,6 +1,6 @@
 module Main (main) where
 
-import qualified Day01
+import qualified Day01.Solution as Day01
 import qualified Data.Map.Strict as Map
 import System.Exit (die)
 

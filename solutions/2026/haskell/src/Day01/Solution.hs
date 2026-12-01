@@ -1,4 +1,4 @@
-module Day01 (frequencies, solve) where
+module Day01.Solution (frequencies, solve) where
 
 import Aoc.Parse (parseNatural, readLines)
 import qualified Data.List as List

@@ -1,6 +1,6 @@
 module Main (main) where
 
-import qualified Day01
+import qualified Day01.Solution as Day01
 import System.Environment (getArgs)
 import System.Exit (die)
 import System.IO (readFile')
@@ -10,7 +10,7 @@ main :: IO ()
 main = do
   args <- getArgs
   path <- case args of
-    [] -> pure "../../../inputs/2026/day01.txt"
+    [] -> pure "src/Day01/input.txt"
     [input] -> pure input
     _ -> die "Usage: aoc2026 [input-path]"
   result <- tryIOError (readFile' path)
