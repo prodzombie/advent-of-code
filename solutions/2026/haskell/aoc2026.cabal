@@ -35,3 +35,4 @@ test-suite day01-tests
   hs-source-dirs: test
   main-is: Main.hs
   build-depends: aoc2026
+  build-depends: containers
