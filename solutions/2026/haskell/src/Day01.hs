@@ -7,9 +7,7 @@ import qualified Data.Map.Strict as Map
 import Data.Ord (Down(..))
 
 frequencies :: [Integer] -> Map Integer Int
-frequencies = List.foldl' count Map.empty
-  where
-    count counts value = Map.insertWith (+) value 1 counts
+frequencies values = Map.fromListWith (+) [(value, 1) | value <- values]
 
 solve :: String -> Either String (Integer, Maybe Integer)
 solve input = do
