@@ -8,9 +8,7 @@ My Advent of Code solutions, organized by year and language.
 | 2026 | Haskell | [Cabal scaffold](solutions/2026/haskell/) |
 
 Each project has its own build and test commands. Download your personal inputs
-from [Advent of Code](https://adventofcode.com/) and put them in
-`inputs/<year>/dayNN.txt`. For example, 2026 Day 1 uses `inputs/2026/day01.txt`.
-The `inputs/` directory is ignored by version control.
+from [Advent of Code](https://adventofcode.com/) and use the paths below.
 
 ## 2025 Zig
 
@@ -24,6 +22,9 @@ zig build run -- 1
 zig build run -- all
 zig build run -- 1 /path/to/sample.txt
 ```
+
+Save each Zig input as `src/dayNN/input.txt` from the Zig project directory.
+Files named `input.txt` are ignored by version control.
 
 Builds and sample tests work without personal inputs. With the 2025 inputs in
 place, run `zig build regression` to check the recorded answers and

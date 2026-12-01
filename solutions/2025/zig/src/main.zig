@@ -25,7 +25,7 @@ fn measureDay(
     input_path: ?[]const u8,
 ) !u.solution.Metrics {
     var path_buffer: [64]u8 = undefined;
-    const path = input_path orelse try std.fmt.bufPrint(&path_buffer, "../../../inputs/2025/day{d:0>2}.txt", .{day});
+    const path = input_path orelse try std.fmt.bufPrint(&path_buffer, "src/day{d:0>2}/input.txt", .{day});
     const input = std.fs.cwd().readFileAlloc(allocator, path, 16 * 1024 * 1024) catch |err| {
         std.debug.print("Could not read {s}: {s}\n", .{ path, @errorName(err) });
         return err;
