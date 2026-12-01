@@ -32,7 +32,7 @@ executable aoc2026
 test-suite day01-tests
   import: defaults
   type: exitcode-stdio-1.0
-  hs-source-dirs: test
-  main-is: Main.hs
+  hs-source-dirs: src/Day01
+  main-is: Test.hs
   build-depends: aoc2026
   build-depends: containers
