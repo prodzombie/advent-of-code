@@ -14,7 +14,12 @@ frequencies = List.foldl' count Map.empty
 solve :: String -> Either String (Integer, Maybe Integer)
 solve input = do
   values <- traverse (fmap toInteger . parseNatural) (readLines input)
-  let ranked = List.sortOn (Down . snd) (Map.toAscList (frequencies values))
-  case take 3 ranked of
-    [first, second, third] -> Right (fst first * fst second * fst third, Nothing)
-    _ -> Left "Expected at least three distinct values."
+  let counts = frequencies values
+      entries = Map.toAscList counts
+      multiplyFirstThree = product . map fst . take 3
+  if Map.size counts < 3
+    then Left "Expected at least three distinct values."
+    else Right
+      ( multiplyFirstThree (List.sortOn (Down . snd) entries)
+      , Just (multiplyFirstThree (List.sortOn snd entries))
+      )

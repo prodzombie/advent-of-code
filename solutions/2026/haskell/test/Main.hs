@@ -18,5 +18,6 @@ main = do
         , "57", "45", "57", "76", "43", "43", "76"
         ]
   case Day01.solve input of
-    Right (186276, _) -> pure ()
+    Right (186276, Just 193050) -> pure ()
+    Right (186276, part2) -> die ("Expected Part 2 to return Just 193050, got " ++ show part2)
     result -> die ("Expected Part 1 to return 186276, got " ++ show result)
