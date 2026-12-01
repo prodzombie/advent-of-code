@@ -36,3 +36,4 @@ test-suite day01-tests
   main-is: Test.hs
   build-depends: aoc2026
   build-depends: containers
+  build-depends: hspec
