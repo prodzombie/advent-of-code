@@ -12,6 +12,11 @@ main = do
     then pure ()
     else die ("Expected frequencies " ++ show expected ++ ", got " ++ show actual)
 
-  case Day01.solve "sample\n" of
-    Left _ -> pure ()
-    Right _ -> die "Day 1 should report that the solver is pending."
+  let input = unlines
+        [ "57", "57", "55", "57", "76", "78", "57"
+        , "45", "43", "78", "43", "76", "43", "78"
+        , "57", "45", "57", "76", "43", "43", "76"
+        ]
+  case Day01.solve input of
+    Right (186276, _) -> pure ()
+    result -> die ("Expected Part 1 to return 186276, got " ++ show result)

@@ -19,4 +19,4 @@ main = do
     Left message -> die message
     Right (part1, part2) -> do
       putStrLn ("Part 1: " ++ show part1)
-      putStrLn ("Part 2: " ++ show part2)
+      mapM_ (\answer -> putStrLn ("Part 2: " ++ show answer)) part2
