@@ -7,13 +7,20 @@ import (
 
 	"aoc2026/day01"
 	"aoc2026/day02"
+	"aoc2026/day03"
 )
 
 func main() {
 	day := flag.Int("day", 1, "day to solve")
 	flag.Parse()
-	if (*day != 1 && *day != 2) || flag.NArg() > 1 {
-		fail("Usage: aoc2026 [-day 1|2] [input-path]")
+	solvers := map[int]func(string) (string, string, error){
+		1: day01.Solve,
+		2: day02.Solve,
+		3: day03.Solve,
+	}
+	solve, ok := solvers[*day]
+	if !ok || flag.NArg() > 1 {
+		fail("Usage: aoc2026 [-day 1|2|3] [input-path]")
 	}
 
 	path := fmt.Sprintf("../inputs/day%02d/input.txt", *day)
@@ -23,10 +30,6 @@ func main() {
 	input, err := os.ReadFile(path)
 	if err != nil {
 		fail(err.Error())
-	}
-	solve := day01.Solve
-	if *day == 2 {
-		solve = day02.Solve
 	}
 	part1, part2, err := solve(string(input))
 	if err != nil {
