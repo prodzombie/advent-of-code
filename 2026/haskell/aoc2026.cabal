@@ -14,6 +14,7 @@ library
   build-depends: array
   build-depends: containers
   exposed-modules: Day01.Solution
+                   Day02.Solution
                    Aoc.Utils
                    Aoc.Solution
                    Aoc.LinAlg
@@ -36,4 +37,12 @@ test-suite day01-tests
   main-is: Test.hs
   build-depends: aoc2026
   build-depends: containers
+  build-depends: hspec
+
+test-suite day02-tests
+  import: defaults
+  type: exitcode-stdio-1.0
+  hs-source-dirs: src/Day02
+  main-is: Test.hs
+  build-depends: aoc2026
   build-depends: hspec
