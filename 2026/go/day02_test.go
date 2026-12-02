@@ -16,3 +16,10 @@ func TestRearrangeProgram(t *testing.T) {
 		t.Fatalf("rearrangeProgram = (%q, %v), want (rrbbyy, nil)", string(got), err)
 	}
 }
+
+func TestRearrangeProgramExcludesExhaustedInstructions(t *testing.T) {
+	got, err := rearrangeProgram([]rune("ryrb"), 0, []rune("yyb"))
+	if err != nil || string(got) != "byy" {
+		t.Fatalf("rearrangeProgram = (%q, %v), want (byy, nil)", string(got), err)
+	}
+}

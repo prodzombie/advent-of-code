@@ -2,7 +2,6 @@ package main
 
 import (
 	"fmt"
-	"sort"
 	"strconv"
 
 	"aoc2026/aoc"
@@ -50,23 +49,13 @@ func rearrangeProgram(track []rune, start int, program []rune) ([]rune, error) {
 	for _, instruction := range program {
 		remaining[instruction]++
 	}
-	instructions := make([]rune, 0, len(remaining))
-	for instruction := range remaining {
-		instructions = append(instructions, instruction)
-	}
-	sort.Slice(instructions, func(i, j int) bool {
-		return instructions[i] < instructions[j]
-	})
 
 	rearranged := make([]rune, 0, len(program))
 	position := start
 	for range program {
 		var chosen rune
 		farthest := 0
-		for _, instruction := range instructions {
-			if remaining[instruction] == 0 {
-				continue
-			}
+		for instruction := range remaining {
 			distance, err := distanceTo(track, position, instruction)
 			if err != nil {
 				return nil, err
@@ -77,6 +66,9 @@ func rearrangeProgram(track []rune, start int, program []rune) ([]rune, error) {
 		}
 		rearranged = append(rearranged, chosen)
 		remaining[chosen]--
+		if remaining[chosen] == 0 {
+			delete(remaining, chosen)
+		}
 		position = (position + farthest) % len(track)
 	}
 	return rearranged, nil
