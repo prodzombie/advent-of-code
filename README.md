@@ -5,7 +5,8 @@ My Advent of Code solutions, organized by year and language.
 | Year | Language | Project |
 | --- | --- | --- |
 | 2025 | Zig | [Days 1–12](2025/zig/) |
-| 2026 | Haskell | [Day 1](2026/haskell/) |
+| 2026 | Haskell | [Days 1–2](2026/haskell/) |
+| 2026 | Go | [Days 1–2](2026/go/) |
 
 Each project has its own build and test commands. Download your personal inputs
 from [Advent of Code](https://adventofcode.com/) and use the paths below.
@@ -44,10 +45,20 @@ cabal run aoc2026
 cabal run aoc2026 -- /path/to/sample.txt
 ```
 
-Save the Day 1 input as `src/Day01/input.txt` from the Haskell project
-directory. The [solution](2026/haskell/src/Day01/Solution.hs) and
-[sample tests](2026/haskell/src/Day01/Test.hs) live in the same directory.
-The sample tests run without a personal input file.
+Save personal inputs as `2026/inputs/day01/input.txt` and
+`2026/inputs/day02/input.txt` from the repository root. Both 2026 projects
+use these paths by default from their own project directories. Tests use
+embedded examples and work without personal inputs.
+
+## 2026 Go
+
+```sh
+cd 2026/go
+go test ./...
+go run .
+go run . -day 2
+go run . -day 2 /path/to/sample.txt
+```
 
 ## Local tool paths
 

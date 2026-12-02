@@ -9,11 +9,15 @@ import (
 func main() {
 	day := flag.Int("day", 1, "day to solve")
 	flag.Parse()
-	if (*day != 1 && *day != 2) || flag.NArg() != 1 {
-		fail("Usage: aoc2026 [-day 1|2] input-path")
+	if (*day != 1 && *day != 2) || flag.NArg() > 1 {
+		fail("Usage: aoc2026 [-day 1|2] [input-path]")
 	}
 
-	input, err := os.ReadFile(flag.Arg(0))
+	path := fmt.Sprintf("../inputs/day%02d/input.txt", *day)
+	if flag.NArg() == 1 {
+		path = flag.Arg(0)
+	}
+	input, err := os.ReadFile(path)
 	if err != nil {
 		fail(err.Error())
 	}

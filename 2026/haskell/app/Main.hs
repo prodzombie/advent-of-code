@@ -11,9 +11,9 @@ main :: IO ()
 main = do
   args <- getArgs
   (solve, path) <- case args of
-    ["--day", "2"] -> pure (Day02.solve, "src/Day02/input.txt")
+    ["--day", "2"] -> pure (Day02.solve, "../inputs/day02/input.txt")
     ["--day", "2", input] -> pure (Day02.solve, input)
-    [] -> pure (Day01.solve, "src/Day01/input.txt")
+    [] -> pure (Day01.solve, "../inputs/day01/input.txt")
     [input] -> pure (Day01.solve, input)
     _ -> die "Usage: aoc2026 [--day 2] [input-path]"
   result <- tryIOError (readFile' path)
