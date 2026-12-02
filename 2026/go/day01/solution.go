@@ -1,4 +1,4 @@
-package main
+package day01
 
 import (
 	"fmt"
@@ -8,7 +8,7 @@ import (
 	"aoc2026/aoc"
 )
 
-func solveDay01(input string) (string, string, error) {
+func Solve(input string) (string, string, error) {
 	type entry struct {
 		value *big.Int
 		count int

@@ -4,6 +4,8 @@ import (
 	"flag"
 	"fmt"
 	"os"
+
+	"aoc2026/day01"
 )
 
 func main() {
@@ -21,7 +23,7 @@ func main() {
 	if err != nil {
 		fail(err.Error())
 	}
-	solve := solveDay01
+	solve := day01.Solve
 	if *day == 2 {
 		solve = solveDay02
 	}
