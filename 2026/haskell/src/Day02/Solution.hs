@@ -40,11 +40,13 @@ rearrangeProgram waypoints start program
     go position remaining
       | Map.null remaining = Right []
       | otherwise = do
-          choices <- Map.traverseWithKey (\instruction _ -> distanceTo waypoints position instruction) remaining
-          let (instruction, distance) = maximumBy (comparing snd) (Map.toList choices)
+          choices <- traverse (score position) (Map.keys remaining)
+          let (instruction, distance) = maximumBy (comparing snd) choices
               nextPosition = (position + distance) `mod` trackLength
               nextRemaining = Map.update decrement instruction remaining
           (instruction :) <$> go nextPosition nextRemaining
+
+    score position instruction = (,) instruction <$> distanceTo waypoints position instruction
 
     decrement 1 = Nothing
     decrement count = Just (count - 1)
