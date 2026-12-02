@@ -1,0 +1,34 @@
+package main
+
+import (
+	"flag"
+	"fmt"
+	"os"
+)
+
+func main() {
+	day := flag.Int("day", 1, "day to solve")
+	flag.Parse()
+	if (*day != 1 && *day != 2) || flag.NArg() != 1 {
+		fail("Usage: aoc2026 [-day 1|2] input-path")
+	}
+
+	input, err := os.ReadFile(flag.Arg(0))
+	if err != nil {
+		fail(err.Error())
+	}
+	solve := solveDay01
+	if *day == 2 {
+		solve = solveDay02
+	}
+	part1, part2, err := solve(string(input))
+	if err != nil {
+		fail(err.Error())
+	}
+	fmt.Printf("Part 1: %s\nPart 2: %s\n", part1, part2)
+}
+
+func fail(message string) {
+	fmt.Fprintln(os.Stderr, message)
+	os.Exit(1)
+}
