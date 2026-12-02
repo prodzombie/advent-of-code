@@ -33,11 +33,11 @@ func solveDay01(input string) (string, string, error) {
 	for _, item := range counts {
 		entries = append(entries, item)
 	}
-	sort.Slice(entries, func(i, j int) bool {
-		return entries[i].value.Cmp(entries[j].value) < 0
-	})
 	product := func(moreFrequent bool) string {
-		sort.SliceStable(entries, func(i, j int) bool {
+		sort.Slice(entries, func(i, j int) bool {
+			if entries[i].count == entries[j].count {
+				return entries[i].value.Cmp(entries[j].value) < 0
+			}
 			if moreFrequent {
 				return entries[i].count > entries[j].count
 			}

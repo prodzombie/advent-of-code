@@ -9,3 +9,10 @@ func TestSolveDay01(t *testing.T) {
 		t.Fatalf("solveDay01 = (%q, %q, %v), want (186276, 193050, nil)", part1, part2, err)
 	}
 }
+
+func TestSolveDay01PrefersSmallerValuesWhenFrequenciesTie(t *testing.T) {
+	part1, part2, err := solveDay01("10\n4\n3\n2\n")
+	if err != nil || part1 != "24" || part2 != "24" {
+		t.Fatalf("solveDay01 = (%q, %q, %v), want (24, 24, nil)", part1, part2, err)
+	}
+}
