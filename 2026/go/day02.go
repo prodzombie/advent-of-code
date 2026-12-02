@@ -4,12 +4,13 @@ import (
 	"fmt"
 	"sort"
 	"strconv"
-	"strings"
+
+	"aoc2026/aoc"
 )
 
 func solveDay02(input string) (string, string, error) {
 	track := []rune("roygbv")
-	program := []rune(strings.Trim(input, " \t\r\n"))
+	program := []rune(aoc.TrimLine(input))
 	part1, err := programDistance(track, 0, program)
 	if err != nil {
 		return "", "", err

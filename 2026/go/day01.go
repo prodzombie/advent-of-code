@@ -4,7 +4,8 @@ import (
 	"fmt"
 	"math/big"
 	"sort"
-	"strings"
+
+	"aoc2026/aoc"
 )
 
 func solveDay01(input string) (string, string, error) {
@@ -13,20 +14,13 @@ func solveDay01(input string) (string, string, error) {
 		count int
 	}
 	counts := make(map[string]*entry)
-	for _, line := range strings.Split(input, "\n") {
-		line = strings.Trim(line, " \t\r\n")
-		if line == "" {
-			continue
+	for _, line := range aoc.ReadLines(input) {
+		value, err := aoc.ParseNatural(line)
+		if err != nil {
+			return "", "", err
 		}
-		if strings.Trim(line, "0123456789") != "" {
-			return "", "", fmt.Errorf("expected unsigned decimal: %q", line)
-		}
-		key := strings.TrimLeft(line, "0")
-		if key == "" {
-			key = "0"
-		}
+		key := value.String()
 		if counts[key] == nil {
-			value, _ := new(big.Int).SetString(key, 10)
 			counts[key] = &entry{value: value}
 		}
 		counts[key].count++
