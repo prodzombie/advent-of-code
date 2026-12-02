@@ -6,6 +6,7 @@ import (
 	"os"
 
 	"aoc2026/day01"
+	"aoc2026/day02"
 )
 
 func main() {
@@ -25,7 +26,7 @@ func main() {
 	}
 	solve := day01.Solve
 	if *day == 2 {
-		solve = solveDay02
+		solve = day02.Solve
 	}
 	part1, part2, err := solve(string(input))
 	if err != nil {

@@ -1,4 +1,4 @@
-package main
+package day02
 
 import (
 	"fmt"
@@ -7,7 +7,7 @@ import (
 	"aoc2026/aoc"
 )
 
-func solveDay02(input string) (string, string, error) {
+func Solve(input string) (string, string, error) {
 	track := []rune("roygbv")
 	program := []rune(aoc.TrimLine(input))
 	part1, err := programDistance(track, 0, program)
