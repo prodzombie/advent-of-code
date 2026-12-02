@@ -1,0 +1,65 @@
+package aoc
+
+import (
+	"math/big"
+	"slices"
+)
+
+type WeightedEdge struct {
+	U, V   int
+	Weight *big.Int
+}
+
+func CompareEdgesAscending(a, b WeightedEdge) int {
+	return a.Weight.Cmp(b.Weight)
+}
+
+// CompleteEdges returns one edge for each pair of distinct point indices.
+func CompleteEdges(points []Point3) []WeightedEdge {
+	var edges []WeightedEdge
+	for i, point := range points {
+		for j := i + 1; j < len(points); j++ {
+			edges = append(edges, WeightedEdge{i, j, point.SquaredDistance(points[j])})
+		}
+	}
+	return edges
+}
+
+type Edge[N comparable] struct {
+	From, To N
+}
+
+// Graph is a directed graph. Its zero value is empty.
+type Graph[N comparable] struct {
+	adjacency map[N][]N
+}
+
+func (g *Graph[N]) AddNode(node N) {
+	if g.adjacency == nil {
+		g.adjacency = make(map[N][]N)
+	}
+	if _, ok := g.adjacency[node]; !ok {
+		g.adjacency[node] = nil
+	}
+}
+
+func (g *Graph[N]) AddEdge(from, to N) {
+	g.AddNode(to)
+	g.adjacency[from] = append(g.adjacency[from], to)
+}
+
+func GraphFromEdges[N comparable](edges []Edge[N]) *Graph[N] {
+	g := new(Graph[N])
+	for _, edge := range edges {
+		g.AddEdge(edge.From, edge.To)
+	}
+	return g
+}
+
+// Neighbors returns the outgoing edges in insertion order, including duplicates.
+func (g *Graph[N]) Neighbors(node N) ([]N, bool) {
+	neighbors, ok := g.adjacency[node]
+	return slices.Clone(neighbors), ok
+}
+
+func (g *Graph[N]) NodeCount() int { return len(g.adjacency) }
