@@ -21,3 +21,11 @@ main = hspec $ do
 
     it "travels 35 steps for program vvvvvv" $
       Day02.programDistance waypoints 0 "vvvvvv" `shouldBe` Right 35
+
+  describe "rearrangeProgram" $
+    it "rearranges rybryb to rrbbyy and travels 32 steps" $ do
+      let result = do
+            program <- Day02.rearrangeProgram waypoints 0 "rybryb"
+            distance <- Day02.programDistance waypoints 0 program
+            pure (program, distance)
+      result `shouldBe` Right ("rrbbyy", 32)
