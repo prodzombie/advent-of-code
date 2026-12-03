@@ -2,6 +2,18 @@ package aoc
 
 import "testing"
 
+func TestDirectionGroups(t *testing.T) {
+	if got := CardinalDirections(); got != [4]Direction{{0, -1}, {1, 0}, {0, 1}, {-1, 0}} {
+		t.Errorf("cardinal directions = %v", got)
+	}
+	if got := DiagonalDirections(); got != [4]Direction{{1, -1}, {1, 1}, {-1, 1}, {-1, -1}} {
+		t.Errorf("diagonal directions = %v", got)
+	}
+	if got := Directions(); got != [8]Direction{{-1, -1}, {0, -1}, {1, -1}, {-1, 0}, {1, 0}, {-1, 1}, {0, 1}, {1, 1}} {
+		t.Errorf("all directions = %v", got)
+	}
+}
+
 func TestFindCell(t *testing.T) {
 	grid := GridFromLines([]string{"", ".xx", "x"})
 	if got, ok := FindCell(grid, 'x'); !ok || got != (Point2{1, 1}) {

@@ -14,13 +14,31 @@ func (d Direction) Rotate(quarterTurns int) Direction {
 	return d
 }
 
-var directions = [...]Direction{
-	{-1, -1}, {0, -1}, {1, -1},
-	{-1, 0}, {1, 0},
-	{-1, 1}, {0, 1}, {1, 1},
+var (
+	north     = Direction{0, -1}
+	northeast = Direction{1, -1}
+	east      = Direction{1, 0}
+	southeast = Direction{1, 1}
+	south     = Direction{0, 1}
+	southwest = Direction{-1, 1}
+	west      = Direction{-1, 0}
+	northwest = Direction{-1, -1}
+)
+
+// CardinalDirections returns the four cardinal directions clockwise from north.
+func CardinalDirections() [4]Direction {
+	return [4]Direction{north, east, south, west}
 }
 
-func Directions() [8]Direction { return directions }
+// DiagonalDirections returns the four diagonal directions clockwise from northeast.
+func DiagonalDirections() [4]Direction {
+	return [4]Direction{northeast, southeast, southwest, northwest}
+}
+
+// Directions returns all eight directions in row-major order.
+func Directions() [8]Direction {
+	return [8]Direction{northwest, north, northeast, west, east, southwest, south, southeast}
+}
 
 // Grid stores rows of possibly different lengths.
 type Grid[T any] struct {
@@ -70,7 +88,7 @@ func (g Grid[T]) CellAt(p Point2) (T, bool) {
 
 func (g Grid[T]) CountNeighborsWhere(p Point2, predicate func(T) bool) int {
 	count := 0
-	for _, direction := range directions {
+	for _, direction := range Directions() {
 		if cell, ok := g.CellAt(step(p, direction)); ok && predicate(cell) {
 			count++
 		}
