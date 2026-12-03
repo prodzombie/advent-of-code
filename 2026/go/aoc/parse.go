@@ -7,10 +7,19 @@ import (
 	"unicode/utf8"
 )
 
+// TrimLines trims spaces, tabs, CR and LF from each line in a new slice.
+func TrimLines(lines []string) []string {
+	trimmed := make([]string, len(lines))
+	for i, line := range lines {
+		trimmed[i] = strings.Trim(line, " \t\r\n")
+	}
+	return trimmed
+}
+
 func ReadLines(input string) []string {
 	var lines []string
-	for _, line := range strings.Split(input, "\n") {
-		if line = strings.Trim(line, " \t\r\n"); line != "" {
+	for _, line := range TrimLines(strings.Split(input, "\n")) {
+		if line != "" {
 			lines = append(lines, line)
 		}
 	}
