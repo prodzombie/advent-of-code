@@ -35,6 +35,14 @@ func ReadGrid(input string) Grid[rune] {
 	return Grid[rune]{rows: rows}
 }
 
+// Dimensions returns the widest row's length and the number of rows.
+func (g Grid[T]) Dimensions() (width, height int) {
+	for _, row := range g.rows {
+		width = max(width, len(row))
+	}
+	return width, len(g.rows)
+}
+
 func InBounds(p Point2, width, height int) bool {
 	return p.X >= 0 && p.X < width && p.Y >= 0 && p.Y < height
 }
