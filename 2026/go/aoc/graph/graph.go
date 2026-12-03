@@ -1,6 +1,7 @@
-package aoc
+package graph
 
 import (
+	"aoc2026/aoc/geometry"
 	"math/big"
 	"slices"
 )
@@ -24,7 +25,7 @@ func ForEachPair(count int, visit func(i, j int)) {
 }
 
 // CompleteEdges returns one edge for each pair of distinct point indices.
-func CompleteEdges(points []Point3) []WeightedEdge {
+func CompleteEdges(points []geometry.Point3) []WeightedEdge {
 	var edges []WeightedEdge
 	ForEachPair(len(points), func(i, j int) {
 		weight := points[i].SquaredDistance(points[j])
@@ -56,7 +57,7 @@ func (g *Graph[N]) AddEdge(from, to N) {
 	g.adjacency[from] = append(g.adjacency[from], to)
 }
 
-func GraphFromEdges[N comparable](edges []Edge[N]) *Graph[N] {
+func FromEdges[N comparable](edges []Edge[N]) *Graph[N] {
 	g := new(Graph[N])
 	for _, edge := range edges {
 		g.AddEdge(edge.From, edge.To)

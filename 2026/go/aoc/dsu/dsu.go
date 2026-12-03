@@ -1,4 +1,4 @@
-package aoc
+package dsu
 
 // DSU tracks disjoint sets of indices between zero and the initial count.
 // Roots store the negated size of their set. Other entries store a parent index.
@@ -6,7 +6,7 @@ type DSU struct {
 	entries []int
 }
 
-func NewDSU(count int) *DSU {
+func New(count int) *DSU {
 	if count < 0 {
 		count = 0
 	}

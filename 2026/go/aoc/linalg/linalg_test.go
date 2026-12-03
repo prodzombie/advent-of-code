@@ -1,4 +1,4 @@
-package aoc
+package linalg
 
 import (
 	"math/big"

@@ -1,12 +1,13 @@
-package aoc
+package graph
 
 import (
+	"aoc2026/aoc/geometry"
 	"math/big"
 	"testing"
 )
 
 func TestCompleteEdgesPairTraversal(t *testing.T) {
-	points := []Point3{{}, {X: 2}, {Z: 3}}
+	points := []geometry.Point3{{}, {X: 2}, {Z: 3}}
 	for count := 0; count <= 1; count++ {
 		if got := CompleteEdges(points[:count]); got != nil {
 			t.Errorf("CompleteEdges with %d points = %v, want nil", count, got)

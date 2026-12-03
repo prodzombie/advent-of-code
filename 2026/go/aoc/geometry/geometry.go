@@ -1,4 +1,4 @@
-package aoc
+package geometry
 
 import "math/big"
 
@@ -26,4 +26,21 @@ func squaredDifference(a, b int) *big.Int {
 	difference := big.NewInt(int64(a))
 	difference.Sub(difference, big.NewInt(int64(b)))
 	return difference.Mul(difference, difference)
+}
+
+type Direction struct {
+	DX, DY int
+}
+
+// Rotate turns d clockwise by quarterTurns on a grid whose Y axis points down.
+func (d Direction) Rotate(quarterTurns int) Direction {
+	for turns := (quarterTurns%4 + 4) % 4; turns > 0; turns-- {
+		d.DX, d.DY = -d.DY, d.DX
+	}
+	return d
+}
+
+// Step returns p displaced by direction, independent of grid bounds.
+func (p Point2) Step(direction Direction) Point2 {
+	return Point2{p.X + direction.DX, p.Y + direction.DY}
 }
