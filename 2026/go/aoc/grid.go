@@ -36,7 +36,7 @@ func GridFromRows[T any](rows [][]T) Grid[T] {
 }
 
 func ReadGrid(input string) Grid[rune] {
-	return GridFromLines(ReadLines(input))
+	return GridFromLines(ParseNonEmptyLines(input))
 }
 
 // GridFromLines preserves each supplied line as a row with one cell per rune.

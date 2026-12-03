@@ -27,7 +27,8 @@ func NonEmptyLines(lines []string) []string {
 	return kept
 }
 
-func ReadLines(input string) []string {
+// ParseNonEmptyLines trims each line and discards lines that are empty after trimming.
+func ParseNonEmptyLines(input string) []string {
 	return NonEmptyLines(TrimLines(strings.Split(input, "\n")))
 }
 

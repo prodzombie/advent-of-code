@@ -27,11 +27,11 @@ func TestNonEmptyLines(t *testing.T) {
 	}
 }
 
-func TestReadLinesTrimsBeforeFiltering(t *testing.T) {
-	if got := ReadLines(" A B\r\n \t\nC\n"); !slices.Equal(got, []string{"A B", "C"}) {
-		t.Errorf("ReadLines returned %q", got)
+func TestParseNonEmptyLinesTrimsBeforeFiltering(t *testing.T) {
+	if got := ParseNonEmptyLines(" A B\r\n \t\nC\n"); !slices.Equal(got, []string{"A B", "C"}) {
+		t.Errorf("ParseNonEmptyLines returned %q", got)
 	}
-	if got := ReadLines(" \t\n"); got != nil {
-		t.Errorf("ReadLines returned %q, want nil", got)
+	if got := ParseNonEmptyLines(" \t\n"); got != nil {
+		t.Errorf("ParseNonEmptyLines returned %q, want nil", got)
 	}
 }

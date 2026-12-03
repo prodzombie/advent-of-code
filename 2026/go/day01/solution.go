@@ -14,7 +14,7 @@ func Solve(input string) (string, string, error) {
 		count int
 	}
 	counts := make(map[string]*entry)
-	for _, line := range aoc.ReadLines(input) {
+	for _, line := range aoc.ParseNonEmptyLines(input) {
 		value, err := aoc.ParseNatural(line)
 		if err != nil {
 			return "", "", err
