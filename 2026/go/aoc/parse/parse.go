@@ -1,4 +1,4 @@
-package aoc
+package parse
 
 import (
 	"fmt"
@@ -27,12 +27,12 @@ func NonEmptyLines(lines []string) []string {
 	return kept
 }
 
-// ParseNonEmptyLines trims each line and discards lines that are empty after trimming.
-func ParseNonEmptyLines(input string) []string {
+// NonEmptyLinesFromString trims each line and discards lines that are empty after trimming.
+func NonEmptyLinesFromString(input string) []string {
 	return NonEmptyLines(TrimLines(strings.Split(input, "\n")))
 }
 
-func ParseNatural(input string) (*big.Int, error) {
+func Natural(input string) (*big.Int, error) {
 	if input == "" || strings.Trim(input, "0123456789") != "" {
 		return nil, fmt.Errorf("expected unsigned decimal: %q", input)
 	}
@@ -40,16 +40,16 @@ func ParseNatural(input string) (*big.Int, error) {
 	return value, nil
 }
 
-func ParseRange(input string) (start, stop *big.Int, err error) {
+func Range(input string) (start, stop *big.Int, err error) {
 	left, right, ok := strings.Cut(input, "-")
 	if !ok {
 		return nil, nil, fmt.Errorf("expected start-stop: %q", input)
 	}
-	start, err = ParseNatural(left)
+	start, err = Natural(left)
 	if err != nil {
 		return nil, nil, err
 	}
-	stop, err = ParseNatural(right)
+	stop, err = Natural(right)
 	if err != nil {
 		return nil, nil, err
 	}
@@ -66,12 +66,12 @@ func ExtractDigits(value *big.Int) []int {
 	return digits
 }
 
-func ParseIntWithPrefix(input string, positive, negative rune) (*big.Int, error) {
+func IntWithPrefix(input string, positive, negative rune) (*big.Int, error) {
 	prefix, width := utf8.DecodeRuneInString(input)
 	if width == 0 || (prefix != positive && prefix != negative) {
 		return nil, fmt.Errorf("invalid prefixed integer: %q", input)
 	}
-	value, err := ParseNatural(input[width:])
+	value, err := Natural(input[width:])
 	if err != nil {
 		return nil, err
 	}

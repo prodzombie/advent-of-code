@@ -1,6 +1,10 @@
 package aoc
 
-import "slices"
+import (
+	"slices"
+
+	"aoc2026/aoc/parse"
+)
 
 type Direction struct {
 	DX, DY int
@@ -54,7 +58,7 @@ func GridFromRows[T any](rows [][]T) Grid[T] {
 }
 
 func ParseGrid(input string) Grid[rune] {
-	return GridFromLines(ParseNonEmptyLines(input))
+	return GridFromLines(parse.NonEmptyLinesFromString(input))
 }
 
 // GridFromLines preserves each supplied line as a row with one cell per rune.

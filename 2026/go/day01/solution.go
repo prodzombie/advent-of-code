@@ -5,7 +5,7 @@ import (
 	"math/big"
 	"sort"
 
-	"aoc2026/aoc"
+	"aoc2026/aoc/parse"
 )
 
 func Solve(input string) (string, string, error) {
@@ -14,8 +14,8 @@ func Solve(input string) (string, string, error) {
 		count int
 	}
 	counts := make(map[string]*entry)
-	for _, line := range aoc.ParseNonEmptyLines(input) {
-		value, err := aoc.ParseNatural(line)
+	for _, line := range parse.NonEmptyLinesFromString(input) {
+		value, err := parse.Natural(line)
 		if err != nil {
 			return "", "", err
 		}

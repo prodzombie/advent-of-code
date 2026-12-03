@@ -1,4 +1,4 @@
-package aoc
+package parse
 
 import (
 	"slices"
@@ -27,11 +27,11 @@ func TestNonEmptyLines(t *testing.T) {
 	}
 }
 
-func TestParseNonEmptyLinesTrimsBeforeFiltering(t *testing.T) {
-	if got := ParseNonEmptyLines(" A B\r\n \t\nC\n"); !slices.Equal(got, []string{"A B", "C"}) {
-		t.Errorf("ParseNonEmptyLines returned %q", got)
+func TestNonEmptyLinesFromStringTrimsBeforeFiltering(t *testing.T) {
+	if got := NonEmptyLinesFromString(" A B\r\n \t\nC\n"); !slices.Equal(got, []string{"A B", "C"}) {
+		t.Errorf("NonEmptyLinesFromString returned %q", got)
 	}
-	if got := ParseNonEmptyLines(" \t\n"); got != nil {
-		t.Errorf("ParseNonEmptyLines returned %q, want nil", got)
+	if got := NonEmptyLinesFromString(" \t\n"); got != nil {
+		t.Errorf("NonEmptyLinesFromString returned %q, want nil", got)
 	}
 }
