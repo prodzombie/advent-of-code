@@ -53,7 +53,7 @@ func GridFromRows[T any](rows [][]T) Grid[T] {
 	return grid
 }
 
-func ReadGrid(input string) Grid[rune] {
+func ParseGrid(input string) Grid[rune] {
 	return GridFromLines(ParseNonEmptyLines(input))
 }
 

@@ -7,7 +7,7 @@ import (
 )
 
 func Solve(input string) (string, string, error) {
-	grid := aoc.ReadGrid(input)
+	grid := aoc.ParseGrid(input)
 	width, height := grid.Dimensions()
 	isMarked := func(point aoc.Point2) bool {
 		cell, ok := grid.CellAt(point)
