@@ -15,3 +15,23 @@ func TestTrimLines(t *testing.T) {
 		t.Errorf("TrimLines changed input to %q", input)
 	}
 }
+
+func TestNonEmptyLines(t *testing.T) {
+	input := []string{"", " ", " B", ""}
+	original := slices.Clone(input)
+	if got := NonEmptyLines(input); !slices.Equal(got, []string{" ", " B"}) {
+		t.Errorf("NonEmptyLines returned %q", got)
+	}
+	if !slices.Equal(input, original) {
+		t.Errorf("NonEmptyLines changed input to %q", input)
+	}
+}
+
+func TestReadLinesTrimsBeforeFiltering(t *testing.T) {
+	if got := ReadLines(" A B\r\n \t\nC\n"); !slices.Equal(got, []string{"A B", "C"}) {
+		t.Errorf("ReadLines returned %q", got)
+	}
+	if got := ReadLines(" \t\n"); got != nil {
+		t.Errorf("ReadLines returned %q, want nil", got)
+	}
+}

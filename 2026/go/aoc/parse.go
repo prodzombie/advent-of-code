@@ -16,14 +16,19 @@ func TrimLines(lines []string) []string {
 	return trimmed
 }
 
-func ReadLines(input string) []string {
-	var lines []string
-	for _, line := range TrimLines(strings.Split(input, "\n")) {
+// NonEmptyLines copies nonempty lines in order, preserving whitespace.
+func NonEmptyLines(lines []string) []string {
+	var kept []string
+	for _, line := range lines {
 		if line != "" {
-			lines = append(lines, line)
+			kept = append(kept, line)
 		}
 	}
-	return lines
+	return kept
+}
+
+func ReadLines(input string) []string {
+	return NonEmptyLines(TrimLines(strings.Split(input, "\n")))
 }
 
 func ParseNatural(input string) (*big.Int, error) {
