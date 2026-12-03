@@ -2,6 +2,16 @@ package aoc
 
 import "testing"
 
+func TestFindCell(t *testing.T) {
+	grid := GridFromLines([]string{"", ".xx", "x"})
+	if got, ok := FindCell(grid, 'x'); !ok || got != (Point2{1, 1}) {
+		t.Errorf("first match = %v, %t; want {1 1}, true", got, ok)
+	}
+	if got, ok := FindCell(grid, 'z'); ok || got != (Point2{}) {
+		t.Errorf("missing cell = %v, %t; want {0 0}, false", got, ok)
+	}
+}
+
 func TestGridFromLinesPreservesCells(t *testing.T) {
 	grid := GridFromLines([]string{" A", "", "éB"})
 	for point, want := range map[Point2]rune{

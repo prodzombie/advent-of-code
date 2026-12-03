@@ -81,10 +81,8 @@ func (g Grid[T]) CountNeighborsWhere(p Point2, predicate func(T) bool) int {
 // FindCell returns the first matching point in row-major order.
 func FindCell[T comparable](g Grid[T], target T) (Point2, bool) {
 	for y, row := range g.rows {
-		for x, cell := range row {
-			if cell == target {
-				return Point2{x, y}, true
-			}
+		if x := slices.Index(row, target); x >= 0 {
+			return Point2{x, y}, true
 		}
 	}
 	return Point2{}, false
