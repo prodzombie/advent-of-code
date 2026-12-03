@@ -41,16 +41,6 @@ func ParseRange(input string) (start, stop *big.Int, err error) {
 	return start, stop, nil
 }
 
-func ParseRangeStart(input string) (*big.Int, error) {
-	start, _, err := ParseRange(input)
-	return start, err
-}
-
-func ParseRangeStop(input string) (*big.Int, error) {
-	_, stop, err := ParseRange(input)
-	return stop, err
-}
-
 // ExtractDigits returns the decimal digits of the magnitude of value.
 func ExtractDigits(value *big.Int) []int {
 	text := strings.TrimPrefix(value.String(), "-")
