@@ -33,7 +33,7 @@ func CompleteEdges(points []Point3) []WeightedEdge {
 	return edges
 }
 
-type Edge[N comparable] struct {
+type Edge[N any] struct {
 	From, To N
 }
 
