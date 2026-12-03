@@ -1,7 +1,6 @@
 package day03
 
 import (
-	"math"
 	"strconv"
 
 	"aoc2026/aoc"
@@ -23,20 +22,15 @@ func Solve(input string) (string, string, error) {
 			continue
 		}
 		for _, start := range marked {
-			dx, dy := x-start.X, y-start.Y
+			edge := aoc.Direction{DX: x - start.X, DY: y - start.Y}
 			// Use the edge ending at the last corner in column-first order.
-			if dy <= 0 {
+			if edge.DY <= 0 {
 				continue
 			}
-			theta := math.Atan2(float64(dy), float64(dx))
-			side := math.Hypot(float64(dx), float64(dy))
-			sin, cos := math.Sincos(theta)
-			// Rotate (0, side) by the edge tilt toward the left of the grid.
-			offsetX := -int(math.Round(side * sin))
-			offsetY := int(math.Round(side * cos))
-			if isMarked(x+offsetX, y+offsetY) && isMarked(start.X+offsetX, start.Y+offsetY) {
+			offset := edge.Rotate(1)
+			if isMarked(x+offset.DX, y+offset.DY) && isMarked(start.X+offset.DX, start.Y+offset.DY) {
 				part2++
-				if dx == 0 {
+				if edge.DX == 0 {
 					part1++
 				}
 			}

@@ -6,6 +6,14 @@ type Direction struct {
 	DX, DY int
 }
 
+// Rotate turns d clockwise by quarterTurns on a grid whose Y axis points down.
+func (d Direction) Rotate(quarterTurns int) Direction {
+	for turns := (quarterTurns%4 + 4) % 4; turns > 0; turns-- {
+		d.DX, d.DY = -d.DY, d.DX
+	}
+	return d
+}
+
 var directions = [...]Direction{
 	{-1, -1}, {0, -1}, {1, -1},
 	{-1, 0}, {1, 0},
