@@ -10,10 +10,6 @@ type Point3 struct {
 	X, Y, Z int
 }
 
-type Segment struct {
-	Start, End Point2
-}
-
 // SquaredDistance returns the exact squared Euclidean distance.
 func (p Point2) SquaredDistance(q Point2) *big.Int {
 	distance := squaredDifference(p.X, q.X)
