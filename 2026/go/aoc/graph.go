@@ -14,14 +14,22 @@ func CompareEdgeWeights(a, b WeightedEdge) int {
 	return a.Weight.Cmp(b.Weight)
 }
 
+// ForEachPair visits all indices 0 <= i < j < count in lexicographic order.
+func ForEachPair(count int, visit func(i, j int)) {
+	for i := 0; i < count; i++ {
+		for j := i + 1; j < count; j++ {
+			visit(i, j)
+		}
+	}
+}
+
 // CompleteEdges returns one edge for each pair of distinct point indices.
 func CompleteEdges(points []Point3) []WeightedEdge {
 	var edges []WeightedEdge
-	for i, point := range points {
-		for j := i + 1; j < len(points); j++ {
-			edges = append(edges, WeightedEdge{i, j, point.SquaredDistance(points[j])})
-		}
-	}
+	ForEachPair(len(points), func(i, j int) {
+		weight := points[i].SquaredDistance(points[j])
+		edges = append(edges, WeightedEdge{U: i, V: j, Weight: weight})
+	})
 	return edges
 }
 
