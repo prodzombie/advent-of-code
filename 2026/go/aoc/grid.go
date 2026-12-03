@@ -89,7 +89,7 @@ func (g Grid[T]) CellAt(p Point2) (T, bool) {
 func (g Grid[T]) CountNeighborsWhere(p Point2, predicate func(T) bool) int {
 	count := 0
 	for _, direction := range Directions() {
-		if cell, ok := g.CellAt(step(p, direction)); ok && predicate(cell) {
+		if cell, ok := g.CellAt(p.Step(direction)); ok && predicate(cell) {
 			count++
 		}
 	}
@@ -107,7 +107,7 @@ func FindCell[T comparable](g Grid[T], target T) (Point2, bool) {
 }
 
 func MovePoint(p Point2, direction Direction, width, height int) (Point2, bool) {
-	next := step(p, direction)
+	next := p.Step(direction)
 	if InBounds(next, width, height) {
 		return next, true
 	}
@@ -119,7 +119,7 @@ func Raycast[T comparable](g Grid[T], start Point2, direction Direction, target 
 	if direction == (Direction{}) {
 		return Point2{}, false
 	}
-	for p := step(start, direction); ; p = step(p, direction) {
+	for p := start.Step(direction); ; p = p.Step(direction) {
 		cell, ok := g.CellAt(p)
 		if !ok {
 			return Point2{}, false
@@ -130,6 +130,7 @@ func Raycast[T comparable](g Grid[T], start Point2, direction Direction, target 
 	}
 }
 
-func step(p Point2, direction Direction) Point2 {
+// Step returns p displaced by direction, independent of grid bounds.
+func (p Point2) Step(direction Direction) Point2 {
 	return Point2{p.X + direction.DX, p.Y + direction.DY}
 }
