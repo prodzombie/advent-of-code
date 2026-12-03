@@ -79,7 +79,3 @@ func ParseIntWithPrefix(input string, positive, negative rune) (*big.Int, error)
 	}
 	return value, nil
 }
-
-func Tokenize(input string, delimiter rune) []string {
-	return strings.FieldsFunc(input, func(r rune) bool { return r == delimiter })
-}
