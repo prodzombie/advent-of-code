@@ -7,14 +7,10 @@ import (
 	"unicode/utf8"
 )
 
-func TrimLine(input string) string {
-	return strings.Trim(input, " \t\r\n")
-}
-
 func ReadLines(input string) []string {
 	var lines []string
 	for _, line := range strings.Split(input, "\n") {
-		if line = TrimLine(line); line != "" {
+		if line = strings.Trim(line, " \t\r\n"); line != "" {
 			lines = append(lines, line)
 		}
 	}
