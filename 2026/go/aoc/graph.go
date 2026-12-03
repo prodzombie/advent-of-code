@@ -10,7 +10,7 @@ type WeightedEdge struct {
 	Weight *big.Int
 }
 
-func CompareEdgesAscending(a, b WeightedEdge) int {
+func CompareEdgeWeights(a, b WeightedEdge) int {
 	return a.Weight.Cmp(b.Weight)
 }
 
