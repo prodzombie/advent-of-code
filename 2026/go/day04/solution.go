@@ -2,16 +2,19 @@ package day04
 
 import (
 	"strconv"
+	"strings"
 
 	"aoc2026/aoc/parse"
 )
 
 func Solve(input string) (string, string, error) {
+	lines := parse.NonEmptyLinesFromString(input)
 	total := 0
-	for _, line := range parse.NonEmptyLinesFromString(input) {
+	for _, line := range lines {
 		total += repeatedPrefixLength(line)
 	}
-	return strconv.Itoa(total), "", nil
+	partTwo := repeatedPrefixLength(strings.Join(lines, ""))
+	return strconv.Itoa(total), strconv.Itoa(partTwo), nil
 }
 
 func repeatedPrefixLength(line string) int {
