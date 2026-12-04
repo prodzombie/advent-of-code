@@ -1,20 +1,29 @@
 package day04
 
 import (
-	"os"
-	"os/exec"
-	"path/filepath"
-	"strings"
 	"testing"
 )
 
-func TestDay4Runner(t *testing.T) {
-	input := filepath.Join(t.TempDir(), "input.txt")
-	if err := os.WriteFile(input, nil, 0600); err != nil {
-		t.Fatal(err)
-	}
-	output, err := exec.Command("go", "run", "..", "-day", "4", input).CombinedOutput()
-	if err == nil || !strings.HasPrefix(string(output), "Day 4 is not implemented\n") {
-		t.Fatalf("expected Day 4 stub diagnostic, got %q (err %v)", output, err)
+func TestPartOneExamples(t *testing.T) {
+	for _, tc := range []struct {
+		name, input, want string
+	}{
+		{"repeating", "rgbrgbrgbr", "3"},
+		{"leading wildcard", "?rv", "2"},
+		{"three fixed colors", "o??v???y", "5"},
+		{"adjacent fixed colors", "??bg?v??", "4"},
+		{"one fixed color", "??b?????", "1"},
+		{"all wildcards", "???", "1"},
+		{"all barcodes", "rgbrgbrgbr\n?rv\no??v???y\n??bg?v??\n??b?????\n???\n", "16"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			got, _, err := Solve(tc.input)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got != tc.want {
+				t.Errorf("part one = %q, want %q", got, tc.want)
+			}
+		})
 	}
 }
