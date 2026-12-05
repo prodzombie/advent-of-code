@@ -1,6 +1,10 @@
 package day05
 
-import "strconv"
+import (
+	"strconv"
+
+	"aoc2026/aoc/graph"
+)
 
 func Solve(input string) (string, string, error) {
 	buttons, err := parseButtons(input)
@@ -8,53 +12,51 @@ func Solve(input string) (string, string, error) {
 		return "", "", err
 	}
 
-	partOne := newSearch()
-	for press := 0; press < 3; press++ {
-		if err := partOne.advance(buttons); err != nil {
-			return "", "", err
-		}
+	partOne, err := sumDisplays(buttons, 3)
+	if err != nil {
+		return "", "", err
 	}
 
 	for i, press := range buttons {
 		buttons[i] = fourDigitButton(press)
 	}
-	partTwo := newSearch()
-	for len(partTwo.frontier) > 0 {
-		if err := partTwo.advance(buttons); err != nil {
-			return "", "", err
-		}
+	partTwo, err := sumDisplays(buttons, 0)
+	if err != nil {
+		return "", "", err
 	}
-	return strconv.Itoa(partOne.sum), strconv.Itoa(partTwo.sum), nil
+	return strconv.Itoa(partOne), strconv.Itoa(partTwo), nil
 }
 
-type search struct {
-	seen     map[int]bool
-	frontier []int
-	sum      int
-}
-
-func newSearch() search {
-	return search{seen: map[int]bool{0: true}, frontier: []int{0}}
-}
-
-func (s *search) advance(buttons []button) error {
-	var next []int
-	for _, number := range s.frontier {
+// sumDisplays adds each newly discovered display value once.
+// A maxPresses of zero searches until no more values are reachable.
+func sumDisplays(buttons []button, maxPresses int) (int, error) {
+	neighbors := func(display int) ([]int, error) {
+		results := make([]int, 0, len(buttons))
 		for _, press := range buttons {
-			result, err := press(number)
+			result, err := press(display)
 			if err != nil {
-				return err
+				return nil, err
 			}
-			if s.seen[result] {
-				continue
-			}
-			s.seen[result] = true
-			s.sum += result
-			next = append(next, result)
+			results = append(results, result)
+		}
+		return results, nil
+	}
+
+	search := graph.NewBFS(0)
+	sum := 0
+	for presses := 0; maxPresses == 0 || presses < maxPresses; presses++ {
+		layer, err := search.Advance(neighbors)
+		if err != nil {
+			return 0, err
+		}
+		if len(layer) == 0 {
+			break
+		}
+		for _, display := range layer {
+			sum += display
 		}
 	}
-	s.frontier = next
-	return nil
+	return sum, nil
 }
 
 func fourDigitButton(press button) button {
