@@ -8,26 +8,61 @@ func Solve(input string) (string, string, error) {
 		return "", "", err
 	}
 
-	seen := map[int]bool{0: true}
-	frontier := []int{0}
-	sum := 0
+	partOne := newSearch()
 	for press := 0; press < 3; press++ {
-		var next []int
-		for _, number := range frontier {
-			for _, pressButton := range buttons {
-				result, err := pressButton(number)
-				if err != nil {
-					return "", "", err
-				}
-				if seen[result] {
-					continue
-				}
-				seen[result] = true
-				sum += result
-				next = append(next, result)
-			}
+		if err := partOne.advance(buttons); err != nil {
+			return "", "", err
 		}
-		frontier = next
 	}
-	return strconv.Itoa(sum), "", nil
+
+	for i, press := range buttons {
+		buttons[i] = fourDigitButton(press)
+	}
+	partTwo := newSearch()
+	for len(partTwo.frontier) > 0 {
+		if err := partTwo.advance(buttons); err != nil {
+			return "", "", err
+		}
+	}
+	return strconv.Itoa(partOne.sum), strconv.Itoa(partTwo.sum), nil
+}
+
+type search struct {
+	seen     map[int]bool
+	frontier []int
+	sum      int
+}
+
+func newSearch() search {
+	return search{seen: map[int]bool{0: true}, frontier: []int{0}}
+}
+
+func (s *search) advance(buttons []button) error {
+	var next []int
+	for _, number := range s.frontier {
+		for _, press := range buttons {
+			result, err := press(number)
+			if err != nil {
+				return err
+			}
+			if s.seen[result] {
+				continue
+			}
+			s.seen[result] = true
+			s.sum += result
+			next = append(next, result)
+		}
+	}
+	s.frontier = next
+	return nil
+}
+
+func fourDigitButton(press button) button {
+	return func(display int) (int, error) {
+		result, err := press(display)
+		if result > 9999 {
+			return display, err
+		}
+		return result, err
+	}
 }
