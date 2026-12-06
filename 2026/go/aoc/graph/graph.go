@@ -24,7 +24,9 @@ func ForEachPair(count int, visit func(i, j int)) {
 	}
 }
 
-// CompleteEdges returns one edge for each pair of distinct point indices.
+// CompleteEdges connects each pair of distinct 3D point indices, weighting
+// each edge by exact squared Euclidean distance. Edges are ordered by
+// increasing U and then V, with U < V. Fewer than two points yield nil.
 func CompleteEdges(points []geometry.Point3) []WeightedEdge {
 	var edges []WeightedEdge
 	ForEachPair(len(points), func(i, j int) {
