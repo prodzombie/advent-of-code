@@ -20,14 +20,14 @@ func gridCorners(lights *lightGraph) ([]int, error) {
 	return corners, nil
 }
 
-func temporaryPositions(lights *lightGraph) (map[int]geometry.Point2, int, error) {
+func cornerDistances(lights *lightGraph) (map[int]int, map[int]int, int, error) {
 	corners, err := gridCorners(lights)
 	if err != nil {
-		return nil, 0, err
+		return nil, nil, 0, err
 	}
 	fromA := lights.DistancesFrom(corners[0])
 	if len(fromA) != lights.NodeCount() {
-		return nil, 0, fmt.Errorf("light grid is disconnected")
+		return nil, nil, 0, fmt.Errorf("light grid is disconnected")
 	}
 	b := corners[1]
 	for _, corner := range corners[2:] {
@@ -35,15 +35,17 @@ func temporaryPositions(lights *lightGraph) (map[int]geometry.Point2, int, error
 			b = corner
 		}
 	}
-	fromB := lights.DistancesFrom(b)
+	return fromA, lights.DistancesFrom(b), fromA[b], nil
+}
+
+func temporaryPositions(fromA, fromB map[int]int, width int) map[int]geometry.Point2 {
 	points := make(map[int]geometry.Point2)
-	width := fromA[b]
 	for id, a := range fromA {
 		// With A at (0,0) and B at (width,0) a=x+y and b=width-x+y.
 		x := (a - fromB[id] + width) / 2
 		points[id] = geometry.Point2{X: x, Y: a - x}
 	}
-	return points, width, nil
+	return points
 }
 
 func alignPosition(points, anchors map[int]geometry.Point2, target int) (geometry.Point2, error) {

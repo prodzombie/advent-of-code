@@ -34,13 +34,10 @@ func parseLights(input string) (*graph.UndirectedGraph[int], error) {
 
 type lightGraph = graph.UndirectedGraph[int]
 
-func centerLight(points map[int]geometry.Point2, width int) (int, error) {
-	midpoint := geometry.Point2{X: width / 2, Y: width / 2}
-	if width%2 == 0 {
-		for id, point := range points {
-			if point == midpoint {
-				return id, nil
-			}
+func centerLight(fromA, fromB map[int]int, width int) (int, error) {
+	for id, distance := range fromA {
+		if distance == width && fromB[id] == width {
+			return id, nil
 		}
 	}
 	return 0, fmt.Errorf("grid has no unique center")
@@ -51,16 +48,16 @@ func Solve(input string) (string, string, error) {
 	if err != nil {
 		return "", "", err
 	}
-	points, width, err := temporaryPositions(lights)
+	fromA, fromB, width, err := cornerDistances(lights)
 	if err != nil {
 		return "", "", err
 	}
-	center, err := centerLight(points, width)
+	center, err := centerLight(fromA, fromB, width)
 	if err != nil {
 		return "", "", err
 	}
 	partOne := strconv.Itoa(center)
-	if _, exists := points[2026]; !exists {
+	if _, exists := fromA[2026]; !exists {
 		return partOne, "", nil
 	}
 	anchors := map[int]geometry.Point2{
@@ -68,7 +65,7 @@ func Solve(input string) (string, string, error) {
 		2: {X: 29, Y: 59},
 		3: {X: 56, Y: 35},
 	}
-	p, err := alignPosition(points, anchors, 2026)
+	p, err := alignPosition(temporaryPositions(fromA, fromB, width), anchors, 2026)
 	if err != nil {
 		return partOne, "", err
 	}
