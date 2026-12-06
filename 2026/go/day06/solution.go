@@ -34,6 +34,12 @@ func parseLights(input string) (*graph.UndirectedGraph[int], error) {
 
 type lightGraph = graph.UndirectedGraph[int]
 
+var puzzleAnchors = map[int]geometry.Point2{
+	1: {X: 47, Y: 30},
+	2: {X: 29, Y: 59},
+	3: {X: 56, Y: 35},
+}
+
 func centerLight(fromA, fromB map[int]int, width int) (int, error) {
 	for id, distance := range fromA {
 		if distance == width && fromB[id] == width {
@@ -60,12 +66,7 @@ func Solve(input string) (string, string, error) {
 	if _, exists := fromA[2026]; !exists {
 		return partOne, "", nil
 	}
-	anchors := map[int]geometry.Point2{
-		1: {X: 47, Y: 30},
-		2: {X: 29, Y: 59},
-		3: {X: 56, Y: 35},
-	}
-	p, err := alignPosition(fromA, fromB, width, anchors, 2026)
+	p, err := alignPosition(fromA, fromB, width, puzzleAnchors, 2026)
 	if err != nil {
 		return partOne, "", err
 	}

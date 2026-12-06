@@ -45,19 +45,24 @@ func temporaryPosition(distanceA, distanceB, width int) geometry.Point2 {
 }
 
 func alignPosition(fromA, fromB map[int]int, width int, anchors map[int]geometry.Point2, target int) (geometry.Point2, error) {
+	points := make(map[int]geometry.Point2, len(anchors))
+	for id := range anchors {
+		if distanceA, ok := fromA[id]; ok {
+			points[id] = temporaryPosition(distanceA, fromB[id], width)
+		}
+	}
+	targetPoint := temporaryPosition(fromA[target], fromB[target], width)
+	return alignPoints(points, anchors, targetPoint)
+}
+
+func alignPoints(points, anchors map[int]geometry.Point2, targetPoint geometry.Point2) (geometry.Point2, error) {
 	origin, anchored := anchors[1]
 	if !anchored {
 		return geometry.Point2{}, fmt.Errorf("missing anchor for light 1")
 	}
-	points := make(map[int]geometry.Point2, len(anchors))
-	for id := range anchors {
-		distanceA, ok := fromA[id]
-		if !ok {
-			return geometry.Point2{}, fmt.Errorf("no grid orientation matches the anchors")
-		}
-		points[id] = temporaryPosition(distanceA, fromB[id], width)
+	if len(points) != len(anchors) {
+		return geometry.Point2{}, fmt.Errorf("no grid orientation matches the anchors")
 	}
-	targetPoint := temporaryPosition(fromA[target], fromB[target], width)
 	for _, flip := range []int{1, -1} {
 		for turns := 0; turns < 4; turns++ {
 			transform := func(p geometry.Point2) geometry.Point2 {
