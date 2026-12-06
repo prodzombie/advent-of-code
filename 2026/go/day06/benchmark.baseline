@@ -1,0 +1,11 @@
+goos: linux
+goarch: amd64
+pkg: aoc2026
+cpu: AMD EPYC 9354P 32-Core Processor               
+BenchmarkSolve/day06-2         	     562	   2225727 ns/op	  904145 B/op	    9293 allocs/op
+BenchmarkSolve/day06-2         	     508	   2674025 ns/op	  904156 B/op	    9292 allocs/op
+BenchmarkSolve/day06-2         	     482	   3734982 ns/op	  904798 B/op	    9293 allocs/op
+BenchmarkSolve/day06-2         	     442	   2648991 ns/op	  904414 B/op	    9293 allocs/op
+BenchmarkSolve/day06-2         	     457	   2302230 ns/op	  904585 B/op	    9293 allocs/op
+PASS
+ok  	aoc2026	7.938s
