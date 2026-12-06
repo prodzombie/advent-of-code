@@ -15,6 +15,8 @@ func TestGaussianElimination(t *testing.T) {
 		{"inconsistent", [][]int64{{1, 0, 0, 2}, {1, 0, 0, 3}}, ""},
 		{"fractional", [][]int64{{2, 0, 0, 3}}, ""},
 		{"negative", [][]int64{{1, 0, 0, -1}}, ""},
+		// x-y=-1 admits (0,1,0), but fixing free variables to zero gives x=-1.
+		{"negative with free variables zero", [][]int64{{1, -1, 0, -1}}, ""},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			matrix := make([][]*big.Int, len(tc.rows))

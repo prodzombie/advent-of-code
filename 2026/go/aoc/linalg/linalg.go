@@ -6,7 +6,10 @@ import (
 )
 
 // GaussianElimination solves an augmented matrix without changing it.
-// Free variables are zero. Every solution value must be a nonnegative integer.
+// Each row contains variables coefficients followed by its right-hand side.
+// Free variables are fixed at zero. If that assignment produces a negative
+// or fractional value, GaussianElimination returns an error even if another
+// assignment would yield a nonnegative integer solution.
 func GaussianElimination(variables int, matrix [][]*big.Int) ([]*big.Int, error) {
 	if variables < 0 {
 		return nil, errors.New("negative variable count")
