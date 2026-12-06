@@ -5,6 +5,7 @@ import (
 	"strconv"
 	"strings"
 
+	"aoc2026/aoc/geometry"
 	"aoc2026/aoc/graph"
 	"aoc2026/aoc/parse"
 )
@@ -31,11 +32,9 @@ func parseLights(input string) (*graph.UndirectedGraph[int], error) {
 	return lights, nil
 }
 
-func Solve(input string) (string, string, error) {
-	lights, err := parseLights(input)
-	if err != nil {
-		return "", "", err
-	}
+type lightGraph = graph.UndirectedGraph[int]
+
+func centerLight(lights *lightGraph) (int, error) {
 	candidates := make(map[int]bool)
 	for _, id := range lights.Nodes() {
 		candidates[id] = true
@@ -61,8 +60,33 @@ func Solve(input string) (string, string, error) {
 	}
 	if len(candidates) == 1 {
 		for id := range candidates {
-			return strconv.Itoa(id), "", nil
+			return id, nil
 		}
 	}
-	return "", "", fmt.Errorf("grid has no unique center")
+	return 0, fmt.Errorf("grid has no unique center")
+}
+
+func Solve(input string) (string, string, error) {
+	lights, err := parseLights(input)
+	if err != nil {
+		return "", "", err
+	}
+	center, err := centerLight(lights)
+	if err != nil {
+		return "", "", err
+	}
+	partOne := strconv.Itoa(center)
+	if _, exists := lights.Neighbors(2026); !exists {
+		return partOne, "", nil
+	}
+	anchors := map[int]geometry.Point2{
+		1: {X: 47, Y: 30},
+		2: {X: 29, Y: 59},
+		3: {X: 56, Y: 35},
+	}
+	p, err := lightPosition(lights, anchors, 2026)
+	if err != nil {
+		return partOne, "", err
+	}
+	return partOne, fmt.Sprintf("%d,%d", p.X, p.Y), nil
 }
