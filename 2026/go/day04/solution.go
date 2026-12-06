@@ -9,11 +9,16 @@ import (
 
 func Solve(input string) (string, string, error) {
 	lines := parse.NonEmptyLinesFromString(input)
+	partTwoResult := make(chan int, 1)
+	go func() {
+		partTwoResult <- repeatedPrefixLength(strings.Join(lines, ""))
+	}()
+
 	total := 0
 	for _, line := range lines {
 		total += repeatedPrefixLength(line)
 	}
-	partTwo := repeatedPrefixLength(strings.Join(lines, ""))
+	partTwo := <-partTwoResult
 	return strconv.Itoa(total), strconv.Itoa(partTwo), nil
 }
 
