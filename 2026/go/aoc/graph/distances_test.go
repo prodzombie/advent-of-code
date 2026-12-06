@@ -5,6 +5,18 @@ import (
 	"testing"
 )
 
+func TestDistancesFromFollowsOutgoingEdges(t *testing.T) {
+	var g Graph[string]
+	g.AddEdge("A", "B")
+	g.AddEdge("B", "C")
+
+	got := g.DistancesFrom("B")
+	want := map[string]int{"B": 0, "C": 1}
+	if !maps.Equal(got, want) {
+		t.Errorf("DistancesFrom(B) = %v, want %v", got, want)
+	}
+}
+
 func TestDistancesFrom(t *testing.T) {
 	var g UndirectedGraph[string]
 	g.AddEdge("A", "B")

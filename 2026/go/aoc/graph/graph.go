@@ -72,3 +72,22 @@ func (g *Graph[N]) Neighbors(node N) ([]N, bool) {
 }
 
 func (g *Graph[N]) NodeCount() int { return len(g.adjacency) }
+
+// DistancesFrom returns the shortest edge counts from start to reachable nodes.
+// The start node must belong to the graph.
+func (g *Graph[N]) DistancesFrom(start N) map[N]int {
+	distance := map[N]int{start: 0}
+	search := NewBFS(start)
+	neighbors := func(node N) ([]N, error) {
+		return g.adjacency[node], nil
+	}
+	for depth := 1; ; depth++ {
+		layer, _ := search.Advance(neighbors)
+		if len(layer) == 0 {
+			return distance
+		}
+		for _, node := range layer {
+			distance[node] = depth
+		}
+	}
+}
