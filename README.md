@@ -6,7 +6,7 @@ My Advent of Code solutions, organized by year and language.
 | --- | --- | --- |
 | 2025 | Zig | [Days 1–12](2025/zig/) |
 | 2026 | Haskell | [Days 1–2](2026/haskell/) |
-| 2026 | Go | [Days 1–2](2026/go/) |
+| 2026 | Go | [Days 1–6](2026/go/) |
 
 Each project has its own build and test commands. Download your personal inputs
 from [Advent of Code](https://adventofcode.com/) and use the paths below.
@@ -42,13 +42,14 @@ cd 2026/haskell
 cabal build
 cabal test
 cabal run aoc2026
+cabal run aoc2026 -- --day 2
 cabal run aoc2026 -- /path/to/sample.txt
 ```
 
-Save personal inputs as `2026/inputs/day01/input.txt` and
-`2026/inputs/day02/input.txt` from the repository root. Both 2026 projects
-use these paths by default from their own project directories. Tests use
-embedded examples and work without personal inputs.
+Save personal inputs as `2026/inputs/dayNN/input.txt` from the repository root,
+using a two-digit day number such as `01`. Both 2026 runners use this path
+convention from their own project directories. Tests use embedded examples and
+work without personal inputs.
 
 ## 2026 Go
 
@@ -58,7 +59,11 @@ go test ./...
 go run .
 go run . -day 2
 go run . -day 2 /path/to/sample.txt
+go test -bench '^BenchmarkSolve$'
 ```
+
+The benchmark runs each solver on its personal input and skips days whose input
+files are missing.
 
 ## Local tool paths
 
