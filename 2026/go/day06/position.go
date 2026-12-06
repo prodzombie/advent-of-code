@@ -38,21 +38,26 @@ func cornerDistances(lights *lightGraph) (map[int]int, map[int]int, int, error) 
 	return fromA, lights.DistancesFrom(b), fromA[b], nil
 }
 
-func temporaryPositions(fromA, fromB map[int]int, width int) map[int]geometry.Point2 {
-	points := make(map[int]geometry.Point2)
-	for id, a := range fromA {
-		// With A at (0,0) and B at (width,0) a=x+y and b=width-x+y.
-		x := (a - fromB[id] + width) / 2
-		points[id] = geometry.Point2{X: x, Y: a - x}
-	}
-	return points
+func temporaryPosition(distanceA, distanceB, width int) geometry.Point2 {
+	// With A at (0,0) and B at (width,0), the distances are x+y and width-x+y.
+	x := (distanceA - distanceB + width) / 2
+	return geometry.Point2{X: x, Y: distanceA - x}
 }
 
-func alignPosition(points, anchors map[int]geometry.Point2, target int) (geometry.Point2, error) {
+func alignPosition(fromA, fromB map[int]int, width int, anchors map[int]geometry.Point2, target int) (geometry.Point2, error) {
 	origin, anchored := anchors[1]
 	if !anchored {
 		return geometry.Point2{}, fmt.Errorf("missing anchor for light 1")
 	}
+	points := make(map[int]geometry.Point2, len(anchors))
+	for id := range anchors {
+		distanceA, ok := fromA[id]
+		if !ok {
+			return geometry.Point2{}, fmt.Errorf("no grid orientation matches the anchors")
+		}
+		points[id] = temporaryPosition(distanceA, fromB[id], width)
+	}
+	targetPoint := temporaryPosition(fromA[target], fromB[target], width)
 	for _, flip := range []int{1, -1} {
 		for turns := 0; turns < 4; turns++ {
 			transform := func(p geometry.Point2) geometry.Point2 {
@@ -61,13 +66,13 @@ func alignPosition(points, anchors map[int]geometry.Point2, target int) (geometr
 			}
 			matches := true
 			for id, want := range anchors {
-				if p, ok := points[id]; !ok || transform(p) != want {
+				if transform(points[id]) != want {
 					matches = false
 					break
 				}
 			}
 			if matches {
-				return transform(points[target]), nil
+				return transform(targetPoint), nil
 			}
 		}
 	}

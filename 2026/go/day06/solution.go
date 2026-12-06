@@ -65,7 +65,7 @@ func Solve(input string) (string, string, error) {
 		2: {X: 29, Y: 59},
 		3: {X: 56, Y: 35},
 	}
-	p, err := alignPosition(temporaryPositions(fromA, fromB, width), anchors, 2026)
+	p, err := alignPosition(fromA, fromB, width, anchors, 2026)
 	if err != nil {
 		return partOne, "", err
 	}

@@ -38,7 +38,7 @@ func TestPartTwoExample(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	got, err := alignPosition(temporaryPositions(fromA, fromB, width), anchors, 7)
+	got, err := alignPosition(fromA, fromB, width, anchors, 7)
 	if err != nil {
 		t.Fatal(err)
 	}
