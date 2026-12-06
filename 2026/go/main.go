@@ -13,23 +13,28 @@ import (
 	"aoc2026/day06"
 )
 
+var solvers = map[int]func(string) (string, string, error){
+	1: day01.Solve,
+	2: day02.Solve,
+	3: day03.Solve,
+	4: day04.Solve,
+	5: day05.Solve,
+	6: day06.Solve,
+}
+
+func inputPath(day int) string {
+	return fmt.Sprintf("../inputs/day%02d/input.txt", day)
+}
+
 func main() {
 	day := flag.Int("day", 1, "day to solve")
 	flag.Parse()
-	solvers := map[int]func(string) (string, string, error){
-		1: day01.Solve,
-		2: day02.Solve,
-		3: day03.Solve,
-		4: day04.Solve,
-		5: day05.Solve,
-		6: day06.Solve,
-	}
 	solve, ok := solvers[*day]
 	if !ok || flag.NArg() > 1 {
 		fail("Usage: aoc2026 [-day 1|2|3|4|5|6] [input-path]")
 	}
 
-	path := fmt.Sprintf("../inputs/day%02d/input.txt", *day)
+	path := inputPath(*day)
 	if flag.NArg() == 1 {
 		path = flag.Arg(0)
 	}
