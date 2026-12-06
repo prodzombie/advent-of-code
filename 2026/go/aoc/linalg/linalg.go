@@ -1,3 +1,5 @@
+// Package linalg provides exact linear algebra helpers using arbitrary-precision
+// integer inputs.
 package linalg
 
 import (

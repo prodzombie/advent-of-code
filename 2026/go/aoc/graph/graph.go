@@ -1,3 +1,5 @@
+// Package graph provides directed and undirected graphs, traversal helpers,
+// and utilities for constructing weighted edges between point pairs.
 package graph
 
 import (

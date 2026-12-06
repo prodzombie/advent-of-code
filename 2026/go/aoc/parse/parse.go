@@ -1,3 +1,5 @@
+// Package parse provides helpers for cleaning lines and parsing numeric
+// values used by Advent of Code solutions.
 package parse
 
 import (

@@ -1,3 +1,5 @@
+// Package geometry defines integer points and directions for two- and
+// three-dimensional coordinates.
 package geometry
 
 import "math/big"

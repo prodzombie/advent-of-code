@@ -1,3 +1,5 @@
+// Package dsu implements disjoint-set union for integer-indexed elements.
+// It supports finding components, merging them, and querying their sizes.
 package dsu
 
 // DSU tracks disjoint sets of indices between zero and the initial count.

@@ -1,3 +1,4 @@
+// Package grid provides two-dimensional grids with row, cell, and neighbor lookup.
 package grid
 
 import (
