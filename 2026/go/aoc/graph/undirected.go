@@ -37,3 +37,22 @@ func (g *UndirectedGraph[N]) Nodes() []N {
 	}
 	return nodes
 }
+
+// DistancesFrom returns the shortest edge counts from start to reachable nodes.
+// The start node must belong to the graph.
+func (g *UndirectedGraph[N]) DistancesFrom(start N) map[N]int {
+	distance := map[N]int{start: 0}
+	search := NewBFS(start)
+	neighbors := func(node N) ([]N, error) {
+		return g.nodes.adjacency[node], nil
+	}
+	for depth := 1; ; depth++ {
+		layer, _ := search.Advance(neighbors)
+		if len(layer) == 0 {
+			return distance
+		}
+		for _, node := range layer {
+			distance[node] = depth
+		}
+	}
+}

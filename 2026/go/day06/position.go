@@ -6,22 +6,6 @@ import (
 	"aoc2026/aoc/geometry"
 )
 
-func distances(lights *lightGraph, start int) map[int]int {
-	distance := map[int]int{start: 0}
-	queue := []int{start}
-	for i := 0; i < len(queue); i++ {
-		id := queue[i]
-		neighbors, _ := lights.Neighbors(id)
-		for _, next := range neighbors {
-			if _, seen := distance[next]; !seen {
-				distance[next] = distance[id] + 1
-				queue = append(queue, next)
-			}
-		}
-	}
-	return distance
-}
-
 func gridCorners(lights *lightGraph) ([]int, error) {
 	var corners []int
 	for _, id := range lights.Nodes() {
@@ -41,7 +25,7 @@ func temporaryPositions(lights *lightGraph) (map[int]geometry.Point2, int, error
 	if err != nil {
 		return nil, 0, err
 	}
-	fromA := distances(lights, corners[0])
+	fromA := lights.DistancesFrom(corners[0])
 	if len(fromA) != lights.NodeCount() {
 		return nil, 0, fmt.Errorf("light grid is disconnected")
 	}
@@ -51,7 +35,7 @@ func temporaryPositions(lights *lightGraph) (map[int]geometry.Point2, int, error
 			b = corner
 		}
 	}
-	fromB := distances(lights, b)
+	fromB := lights.DistancesFrom(b)
 	points := make(map[int]geometry.Point2)
 	width := fromA[b]
 	for id, a := range fromA {
