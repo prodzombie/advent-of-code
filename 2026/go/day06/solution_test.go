@@ -34,7 +34,11 @@ func TestPartTwoExample(t *testing.T) {
 		2: {X: 10, Y: 22},
 		3: {X: 12, Y: 20},
 	}
-	got, err := lightPosition(lights, anchors, 7)
+	points, _, err := temporaryPositions(lights)
+	if err != nil {
+		t.Fatal(err)
+	}
+	got, err := alignPosition(points, anchors, 7)
 	if err != nil {
 		t.Fatal(err)
 	}
