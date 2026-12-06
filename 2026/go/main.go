@@ -10,6 +10,7 @@ import (
 	"aoc2026/day03"
 	"aoc2026/day04"
 	"aoc2026/day05"
+	"aoc2026/day06"
 )
 
 func main() {
@@ -21,10 +22,11 @@ func main() {
 		3: day03.Solve,
 		4: day04.Solve,
 		5: day05.Solve,
+		6: day06.Solve,
 	}
 	solve, ok := solvers[*day]
 	if !ok || flag.NArg() > 1 {
-		fail("Usage: aoc2026 [-day 1|2|3|4|5] [input-path]")
+		fail("Usage: aoc2026 [-day 1|2|3|4|5|6] [input-path]")
 	}
 
 	path := fmt.Sprintf("../inputs/day%02d/input.txt", *day)
