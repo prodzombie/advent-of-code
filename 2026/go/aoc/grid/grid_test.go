@@ -39,3 +39,20 @@ func TestFromLinesPreservesCells(t *testing.T) {
 		}
 	}
 }
+
+func TestParseTrimsAndDiscardsEmptyLines(t *testing.T) {
+	grid := Parse("  A B \r\n \t\nC\n")
+	if width, height := grid.Dimensions(); width != 3 || height != 2 {
+		t.Errorf("Dimensions() = (%d, %d); want (3, 2)", width, height)
+	}
+	for point, want := range map[geometry.Point2]rune{
+		{X: 0, Y: 0}: 'A',
+		{X: 1, Y: 0}: ' ',
+		{X: 2, Y: 0}: 'B',
+		{X: 0, Y: 1}: 'C',
+	} {
+		if got, ok := grid.CellAt(point); !ok || got != want {
+			t.Errorf("CellAt(%v) = %q, %t; want %q, true", point, got, ok, want)
+		}
+	}
+}

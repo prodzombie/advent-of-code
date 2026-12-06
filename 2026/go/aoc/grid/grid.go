@@ -46,6 +46,7 @@ func FromRows[T any](rows [][]T) Grid[T] {
 	return grid
 }
 
+// Parse trims each line and discards lines that are empty after trimming.
 func Parse(input string) Grid[rune] {
 	return FromLines(parse.NonEmptyLinesFromString(input))
 }
