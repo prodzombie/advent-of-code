@@ -30,54 +30,6 @@ func TestSolveEquationsWithFreeEndpoints(t *testing.T) {
 	}
 }
 
-func TestEliminateNamedPoint(t *testing.T) {
-	midpoint := equation{coefficients: map[string]int{"M": 2, "A": -1, "B": -1}}
-	offset := equation{coefficients: map[string]int{"M": 1, "K": -1}, rightHandSide: locationPoint{X: 4, Y: -2}}
-
-	got := midpoint.eliminate("M", offset)
-	want := equation{coefficients: map[string]int{"K": 2, "A": -1, "B": -1}, rightHandSide: locationPoint{X: -8, Y: 4}}
-	if !reflect.DeepEqual(got, want) {
-		t.Errorf("after eliminating M, got %v, want %v", got, want)
-	}
-}
-
-func TestScaleEquation(t *testing.T) {
-	row := equation{coefficients: map[string]int{"M": 1, "K": -1}, rightHandSide: locationPoint{X: 4, Y: -2}}
-	got := row.scale(-2)
-	want := equation{coefficients: map[string]int{"M": -2, "K": 2}, rightHandSide: locationPoint{X: -8, Y: 4}}
-	if !reflect.DeepEqual(got, want) {
-		t.Errorf("scaled row = %v, want %v", got, want)
-	}
-}
-
-func TestSubstituteKnownPoint(t *testing.T) {
-	row := equation{coefficients: map[string]int{"A": -1, "B": 1}, rightHandSide: locationPoint{X: 4, Y: -2}}
-	reduced := row.substitute("B", locationPoint{X: 12, Y: 4.5})
-	name, point, ok := reduced.singlePoint()
-	if !ok || name != "A" || point != (locationPoint{X: 8, Y: 6.5}) {
-		t.Errorf("after substituting B, got %q at %v, known = %t; want A at (8, 6.5)", name, point, ok)
-	}
-}
-
-func TestEquationDeterminesSinglePoint(t *testing.T) {
-	row := equation{coefficients: map[string]int{"B": 2}, rightHandSide: locationPoint{X: 24, Y: 9}}
-	name, point, ok := row.singlePoint()
-	if !ok || name != "B" || point != (locationPoint{X: 12, Y: 4.5}) {
-		t.Errorf("singlePoint() = %q, %v, %t; want B at (12, 4.5)", name, point, ok)
-	}
-}
-
-func TestAddEquationsCancelsOppositeCoefficients(t *testing.T) {
-	sum := equation{coefficients: map[string]int{"A": 1, "B": 1}, rightHandSide: locationPoint{X: 20, Y: 10}}
-	difference := equation{coefficients: map[string]int{"A": -1, "B": 1}, rightHandSide: locationPoint{X: 4, Y: -2}}
-
-	got := sum.add(difference)
-	want := equation{coefficients: map[string]int{"B": 2}, rightHandSide: locationPoint{X: 24, Y: 8}}
-	if !reflect.DeepEqual(got, want) {
-		t.Errorf("sum = %v, want %v", got, want)
-	}
-}
-
 func TestParseEquationsInInputOrder(t *testing.T) {
 	rows, err := parseEquations("M is between A and B\nA is at 7,3\nB is +4,-2 from A")
 	if err != nil {

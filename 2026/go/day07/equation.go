@@ -1,9 +1,6 @@
 package day07
 
-import (
-	"maps"
-	"math/big"
-)
+import "math/big"
 
 type equation struct {
 	coefficients  map[string]int
@@ -101,77 +98,6 @@ func solveEquations(input []equation) map[string]locationPoint {
 		}
 	}
 	return points
-}
-
-func (row equation) eliminate(name string, pivot equation) equation {
-	coefficient := row.coefficients[name]
-	pivotCoefficient := pivot.coefficients[name]
-	if coefficient == 0 || pivotCoefficient == 0 {
-		return row
-	}
-	return row.scale(pivotCoefficient).add(pivot.scale(-coefficient))
-}
-
-func (row equation) scale(factor int) equation {
-	coefficients := make(map[string]int, len(row.coefficients))
-	for name, coefficient := range row.coefficients {
-		if scaled := coefficient * factor; scaled != 0 {
-			coefficients[name] = scaled
-		}
-	}
-	return equation{
-		coefficients: coefficients,
-		rightHandSide: locationPoint{
-			X: row.rightHandSide.X * float64(factor),
-			Y: row.rightHandSide.Y * float64(factor),
-		},
-	}
-}
-
-func (row equation) substitute(name string, point locationPoint) equation {
-	coefficient := float64(row.coefficients[name])
-	row.coefficients = maps.Clone(row.coefficients)
-	delete(row.coefficients, name)
-	row.rightHandSide.X -= coefficient * point.X
-	row.rightHandSide.Y -= coefficient * point.Y
-	return row
-}
-
-func (row equation) singlePoint() (string, locationPoint, bool) {
-	var name string
-	var divisor float64
-	for variable, coefficient := range row.coefficients {
-		if coefficient == 0 {
-			continue
-		}
-		if divisor != 0 {
-			return "", locationPoint{}, false
-		}
-		name, divisor = variable, float64(coefficient)
-	}
-	if divisor == 0 {
-		return "", locationPoint{}, false
-	}
-	return name, locationPoint{X: row.rightHandSide.X / divisor, Y: row.rightHandSide.Y / divisor}, true
-}
-
-func (row equation) add(other equation) equation {
-	coefficients := make(map[string]int)
-	for _, terms := range []map[string]int{row.coefficients, other.coefficients} {
-		for name, coefficient := range terms {
-			coefficients[name] += coefficient
-			if coefficients[name] == 0 {
-				delete(coefficients, name)
-			}
-		}
-	}
-	return equation{
-		coefficients: coefficients,
-		rightHandSide: locationPoint{
-			X: row.rightHandSide.X + other.rightHandSide.X,
-			Y: row.rightHandSide.Y + other.rightHandSide.Y,
-		},
-	}
 }
 
 func parseEquations(input string) ([]equation, error) {
