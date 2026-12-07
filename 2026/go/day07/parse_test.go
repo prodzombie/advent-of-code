@@ -19,3 +19,22 @@ func TestParseLineAt(t *testing.T) {
 		t.Errorf("location = %s at %+v, want X at 123,456", name, got)
 	}
 }
+
+func TestParseLineFrom(t *testing.T) {
+	name, locate, err := parseLine("Y is -2,+8 from X")
+	if err != nil {
+		t.Fatal(err)
+	}
+	got, err := locate(func(reference string) (geometry.Point2, error) {
+		if reference != "X" {
+			t.Fatalf("lookup = %q, want X", reference)
+		}
+		return geometry.Point2{X: 123, Y: 456}, nil
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if name != "Y" || got != (geometry.Point2{X: 121, Y: 464}) {
+		t.Errorf("location = %s at %+v, want Y at 121,464", name, got)
+	}
+}
