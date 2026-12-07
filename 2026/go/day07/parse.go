@@ -25,24 +25,68 @@ type definition struct {
 	locate locatePoint
 }
 
+type clueKind string
+
+const (
+	atClue      clueKind = "at"
+	fromClue    clueKind = "from"
+	betweenClue clueKind = "between"
+)
+
 type clue struct {
-	definitions []definition
+	kind          clueKind
+	name          string
+	first, second string
+	point         locationPoint
+}
+
+func (c *clue) definitions() []definition {
+	switch c.kind {
+	case atClue:
+		return []definition{{c.name, locateAt(c.point)}}
+	case fromClue:
+		return []definition{
+			{c.name, locateFrom(c.first, c.point)},
+			{c.first, locateFrom(c.name, locationPoint{X: -c.point.X, Y: -c.point.Y})},
+		}
+	case betweenClue:
+		return []definition{
+			{c.name, locateBetween(c.first, c.second)},
+			{c.first, locateEndpoint(c.name, c.second)},
+			{c.second, locateEndpoint(c.name, c.first)},
+		}
+	}
+	panic("unknown clue kind")
 }
 
 type clueIndex map[string][]*clue
 
-func parseInput(input string) (clueIndex, error) {
-	index := make(clueIndex)
+func parseClues(input string) ([]*clue, error) {
+	var clues []*clue
 	for _, line := range parse.NonEmptyLinesFromString(input) {
-		definitions, err := parseLine(line)
+		entry, err := parseLine(line)
 		if err != nil {
 			return nil, fmt.Errorf("parse definition %q: %w", line, err)
 		}
-		entry := &clue{definitions: definitions}
-		for _, def := range definitions {
-			entries := index[def.name]
+		clues = append(clues, entry)
+	}
+	return clues, nil
+}
+
+func parseInput(input string) (clueIndex, error) {
+	clues, err := parseClues(input)
+	if err != nil {
+		return nil, err
+	}
+	index := make(clueIndex)
+	for _, entry := range clues {
+		for _, name := range [...]string{entry.name, entry.first, entry.second} {
+			if name == "" {
+				continue
+			}
+			entries := index[name]
 			if len(entries) == 0 || entries[len(entries)-1] != entry {
-				index[def.name] = append(entries, entry)
+				index[name] = append(entries, entry)
 			}
 		}
 	}
@@ -52,7 +96,7 @@ func parseInput(input string) (clueIndex, error) {
 func (index clueIndex) candidates(name string) []locatePoint {
 	var forward, backward []locatePoint
 	for _, entry := range index[name] {
-		for i, def := range entry.definitions {
+		for i, def := range entry.definitions() {
 			if def.name != name {
 				continue
 			}
@@ -66,7 +110,7 @@ func (index clueIndex) candidates(name string) []locatePoint {
 	return append(forward, backward...)
 }
 
-func parseLine(line string) ([]definition, error) {
+func parseLine(line string) (*clue, error) {
 	name, description, ok := strings.Cut(line, " is ")
 	if !ok || name == "" {
 		return nil, fmt.Errorf("invalid location: %q", line)
@@ -76,18 +120,14 @@ func parseLine(line string) ([]definition, error) {
 		if err != nil {
 			return nil, err
 		}
-		return []definition{{name, locateAt(point)}}, nil
+		return &clue{kind: atClue, name: name, point: point}, nil
 	}
 	if references, ok := strings.CutPrefix(description, "between "); ok {
 		first, second, ok := strings.Cut(references, " and ")
 		if !ok || first == "" || second == "" {
 			return nil, fmt.Errorf("invalid midpoint location: %q", line)
 		}
-		return []definition{
-			{name, locateBetween(first, second)},
-			{first, locateEndpoint(name, second)},
-			{second, locateEndpoint(name, first)},
-		}, nil
+		return &clue{kind: betweenClue, name: name, first: first, second: second}, nil
 	}
 	coordinates, from, ok := strings.Cut(description, " from ")
 	if !ok || from == "" {
@@ -97,10 +137,7 @@ func parseLine(line string) ([]definition, error) {
 	if err != nil {
 		return nil, err
 	}
-	return []definition{
-		{name, locateFrom(from, offset)},
-		{from, locateFrom(name, locationPoint{X: -offset.X, Y: -offset.Y})},
-	}, nil
+	return &clue{kind: fromClue, name: name, first: from, point: offset}, nil
 }
 
 func parsePoint(coordinates string) (locationPoint, error) {

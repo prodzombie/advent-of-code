@@ -244,6 +244,19 @@ X is at 0,0`
 	}
 }
 
+func TestSolveSharedMidpoint(t *testing.T) {
+	const input = `SHOVEL is at 7,3
+SHOVEL is between A and B
+X is between A and B`
+	partOne, partTwo, err := Solve(input)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if partOne != "7,3" || partTwo != "7,3" {
+		t.Errorf("got (%q, %q), want both midpoints at 7,3", partOne, partTwo)
+	}
+}
+
 func TestSolveOffsetBackward(t *testing.T) {
 	const input = `SHOVEL is at 10410,13777
 SHOVEL is -91,+60 from X`

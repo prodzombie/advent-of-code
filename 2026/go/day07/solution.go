@@ -28,14 +28,10 @@ func seedFrontier(index clueIndex) (map[string]locationPoint, []string, error) {
 	var frontier []string
 	for name, clues := range index {
 		for _, clue := range clues {
-			if len(clue.definitions) != 1 {
+			if clue.kind != atClue {
 				continue
 			}
-			point, err := clue.definitions[0].locate(nil)
-			if err != nil {
-				return nil, nil, err
-			}
-			seen[name] = point
+			seen[name] = clue.point
 			frontier = append(frontier, name)
 			break
 		}
@@ -55,7 +51,7 @@ func expandFrontier(name string, index clueIndex, seen map[string]locationPoint)
 
 	var added []string
 	for _, clue := range index[name] {
-		for _, def := range clue.definitions {
+		for _, def := range clue.definitions() {
 			if _, known := seen[def.name]; known {
 				continue
 			}
@@ -176,22 +172,19 @@ func resolveFrontier(index clueIndex) (map[string]locationPoint, error) {
 }
 
 func Solve(input string) (string, string, error) {
-	index, err := parseInput(input)
+	rows, err := parseEquations(input)
 	if err != nil {
 		return "", "", err
 	}
-	seen, err := resolveFrontier(index)
-	if err != nil {
-		return "", "", err
-	}
+	seen := solveEquations(rows)
 	shovel, ok := seen["SHOVEL"]
 	if !ok {
-		return "", "", fmt.Errorf("frontier exhausted before finding SHOVEL")
+		return "", "", fmt.Errorf("equations do not determine SHOVEL")
 	}
 	partOne := shovel.String()
 	x, ok := seen["X"]
 	if !ok {
-		return partOne, "", fmt.Errorf("frontier exhausted before finding X")
+		return partOne, "", fmt.Errorf("equations do not determine X")
 	}
 	return partOne, x.String(), nil
 }

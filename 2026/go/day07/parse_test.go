@@ -10,7 +10,8 @@ func TestParseLineAt(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	name, locate := clue[0].name, clue[0].locate
+	forward := clue.definitions()[0]
+	name, locate := forward.name, forward.locate
 	got, err := locate(nil)
 	if err != nil {
 		t.Fatal(err)
@@ -25,7 +26,8 @@ func TestParseLineFrom(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	name, locate := clue[0].name, clue[0].locate
+	forward := clue.definitions()[0]
+	name, locate := forward.name, forward.locate
 	got, err := locate(func(reference string) (locationPoint, error) {
 		if reference != "X" {
 			t.Fatalf("lookup = %q, want X", reference)
@@ -45,7 +47,8 @@ func TestParseLineBetween(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	name, locate := clue[0].name, clue[0].locate
+	forward := clue.definitions()[0]
+	name, locate := forward.name, forward.locate
 	got, err := locate(func(reference string) (locationPoint, error) {
 		switch reference {
 		case "X":
