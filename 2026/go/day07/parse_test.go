@@ -72,3 +72,23 @@ func TestParseInput(t *testing.T) {
 		t.Fatalf("got %d definitions, want functions keyed by X and Y", len(definitions))
 	}
 }
+
+func TestParseInputRepeatedName(t *testing.T) {
+	definitions, err := parseInput("X is at 123,456\nX is at 121,464")
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := []geometry.Point2{{X: 123, Y: 456}, {X: 121, Y: 464}}
+	if len(definitions["X"]) != len(want) {
+		t.Fatalf("got %d definitions for X, want %d", len(definitions["X"]), len(want))
+	}
+	for i, locate := range definitions["X"] {
+		got, err := locate(nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got != want[i] {
+			t.Errorf("definition %d = %+v, want %+v", i, got, want[i])
+		}
+	}
+}
