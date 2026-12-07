@@ -38,3 +38,27 @@ func TestParseLineFrom(t *testing.T) {
 		t.Errorf("location = %s at %+v, want Y at 121,464", name, got)
 	}
 }
+
+func TestParseLineBetween(t *testing.T) {
+	name, locate, err := parseLine("Z is between X and Y")
+	if err != nil {
+		t.Fatal(err)
+	}
+	got, err := locate(func(reference string) (geometry.Point2, error) {
+		switch reference {
+		case "X":
+			return geometry.Point2{X: 123, Y: 456}, nil
+		case "Y":
+			return geometry.Point2{X: 121, Y: 464}, nil
+		default:
+			t.Fatalf("unexpected lookup %q", reference)
+			return geometry.Point2{}, nil
+		}
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if name != "Z" || got != (geometry.Point2{X: 122, Y: 460}) {
+		t.Errorf("location = %s at %+v, want Z at 122,460", name, got)
+	}
+}

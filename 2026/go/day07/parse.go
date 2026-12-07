@@ -26,6 +26,29 @@ func parseLine(line string) (string, locatePoint, error) {
 			return point, nil
 		}, nil
 	}
+	if references, ok := strings.CutPrefix(description, "between "); ok {
+		first, second, ok := strings.Cut(references, " and ")
+		if !ok || first == "" || second == "" {
+			return "", nil, fmt.Errorf("invalid midpoint location: %q", line)
+		}
+		return name, func(lookup lookupPoint) (geometry.Point2, error) {
+			a, err := lookup(first)
+			if err != nil {
+				return geometry.Point2{}, err
+			}
+			b, err := lookup(second)
+			if err != nil {
+				return geometry.Point2{}, err
+			}
+			if a.X&1 != b.X&1 || a.Y&1 != b.Y&1 {
+				return geometry.Point2{}, fmt.Errorf("midpoint for %q has fractional coordinates", name)
+			}
+			return geometry.Point2{
+				X: a.X/2 + b.X/2 + (a.X%2+b.X%2)/2,
+				Y: a.Y/2 + b.Y/2 + (a.Y%2+b.Y%2)/2,
+			}, nil
+		}, nil
+	}
 	coordinates, from, ok := strings.Cut(description, " from ")
 	if !ok || from == "" {
 		return "", nil, fmt.Errorf("invalid offset location: %q", line)
