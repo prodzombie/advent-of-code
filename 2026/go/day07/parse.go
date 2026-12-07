@@ -16,15 +16,6 @@ func (p locationPoint) String() string {
 	return strconv.FormatFloat(p.X, 'f', -1, 64) + "," + strconv.FormatFloat(p.Y, 'f', -1, 64)
 }
 
-type lookupPoint func(string) (locationPoint, error)
-
-type locatePoint func(lookupPoint) (locationPoint, error)
-
-type definition struct {
-	name   string
-	locate locatePoint
-}
-
 type clueKind string
 
 const (
@@ -40,27 +31,6 @@ type clue struct {
 	point         locationPoint
 }
 
-func (c *clue) definitions() []definition {
-	switch c.kind {
-	case atClue:
-		return []definition{{c.name, locateAt(c.point)}}
-	case fromClue:
-		return []definition{
-			{c.name, locateFrom(c.first, c.point)},
-			{c.first, locateFrom(c.name, locationPoint{X: -c.point.X, Y: -c.point.Y})},
-		}
-	case betweenClue:
-		return []definition{
-			{c.name, locateBetween(c.first, c.second)},
-			{c.first, locateEndpoint(c.name, c.second)},
-			{c.second, locateEndpoint(c.name, c.first)},
-		}
-	}
-	panic("unknown clue kind")
-}
-
-type clueIndex map[string][]*clue
-
 func parseClues(input string) ([]*clue, error) {
 	var clues []*clue
 	for _, line := range parse.NonEmptyLinesFromString(input) {
@@ -71,43 +41,6 @@ func parseClues(input string) ([]*clue, error) {
 		clues = append(clues, entry)
 	}
 	return clues, nil
-}
-
-func parseInput(input string) (clueIndex, error) {
-	clues, err := parseClues(input)
-	if err != nil {
-		return nil, err
-	}
-	index := make(clueIndex)
-	for _, entry := range clues {
-		for _, name := range [...]string{entry.name, entry.first, entry.second} {
-			if name == "" {
-				continue
-			}
-			entries := index[name]
-			if len(entries) == 0 || entries[len(entries)-1] != entry {
-				index[name] = append(entries, entry)
-			}
-		}
-	}
-	return index, nil
-}
-
-func (index clueIndex) candidates(name string) []locatePoint {
-	var forward, backward []locatePoint
-	for _, entry := range index[name] {
-		for i, def := range entry.definitions() {
-			if def.name != name {
-				continue
-			}
-			if i == 0 {
-				forward = append(forward, def.locate)
-			} else {
-				backward = append(backward, def.locate)
-			}
-		}
-	}
-	return append(forward, backward...)
 }
 
 func parseLine(line string) (*clue, error) {
@@ -151,57 +84,4 @@ func parsePoint(coordinates string) (locationPoint, error) {
 		return locationPoint{}, fmt.Errorf("invalid Y coordinate: %w", err)
 	}
 	return locationPoint{X: float64(x), Y: float64(y)}, nil
-}
-
-func locateAt(point locationPoint) locatePoint {
-	return func(lookupPoint) (locationPoint, error) {
-		return point, nil
-	}
-}
-
-func locateFrom(from string, offset locationPoint) locatePoint {
-	return func(lookup lookupPoint) (locationPoint, error) {
-		point, err := lookup(from)
-		if err != nil {
-			return locationPoint{}, err
-		}
-		return locationPoint{X: point.X + offset.X, Y: point.Y + offset.Y}, nil
-	}
-}
-
-func locateBetween(first, second string) locatePoint {
-	return locatePair(first, second, func(a, b locationPoint) (locationPoint, error) {
-		return locationPoint{X: (a.X + b.X) / 2, Y: (a.Y + b.Y) / 2}, nil
-	})
-}
-
-func locateEndpoint(midpoint, opposite string) locatePoint {
-	return locatePair(midpoint, opposite, func(m, p locationPoint) (locationPoint, error) {
-		return locationPoint{X: 2*m.X - p.X, Y: 2*m.Y - p.Y}, nil
-	})
-}
-
-func locatePair(first, second string, combine func(locationPoint, locationPoint) (locationPoint, error)) locatePoint {
-	return func(lookup lookupPoint) (locationPoint, error) {
-		type result struct {
-			point locationPoint
-			err   error
-		}
-		run := func(reference string, reply chan<- result) {
-			point, err := lookup(reference)
-			reply <- result{point: point, err: err}
-		}
-		left, right := make(chan result), make(chan result)
-		go run(first, left)
-		go run(second, right)
-
-		firstResult, secondResult := <-left, <-right
-		if firstResult.err != nil {
-			return locationPoint{}, firstResult.err
-		}
-		if secondResult.err != nil {
-			return locationPoint{}, secondResult.err
-		}
-		return combine(firstResult.point, secondResult.point)
-	}
 }
