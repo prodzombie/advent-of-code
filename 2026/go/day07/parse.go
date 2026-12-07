@@ -35,32 +35,14 @@ func parseLine(line string) (string, locatePoint, error) {
 		if err != nil {
 			return "", nil, err
 		}
-		return name, func(lookupPoint) (geometry.Point2, error) {
-			return point, nil
-		}, nil
+		return name, locateAt(point), nil
 	}
 	if references, ok := strings.CutPrefix(description, "between "); ok {
 		first, second, ok := strings.Cut(references, " and ")
 		if !ok || first == "" || second == "" {
 			return "", nil, fmt.Errorf("invalid midpoint location: %q", line)
 		}
-		return name, func(lookup lookupPoint) (geometry.Point2, error) {
-			a, err := lookup(first)
-			if err != nil {
-				return geometry.Point2{}, err
-			}
-			b, err := lookup(second)
-			if err != nil {
-				return geometry.Point2{}, err
-			}
-			if a.X&1 != b.X&1 || a.Y&1 != b.Y&1 {
-				return geometry.Point2{}, fmt.Errorf("midpoint for %q has fractional coordinates", name)
-			}
-			return geometry.Point2{
-				X: a.X/2 + b.X/2 + (a.X%2+b.X%2)/2,
-				Y: a.Y/2 + b.Y/2 + (a.Y%2+b.Y%2)/2,
-			}, nil
-		}, nil
+		return name, locateBetween(name, first, second), nil
 	}
 	coordinates, from, ok := strings.Cut(description, " from ")
 	if !ok || from == "" {
@@ -70,13 +52,7 @@ func parseLine(line string) (string, locatePoint, error) {
 	if err != nil {
 		return "", nil, err
 	}
-	return name, func(lookup lookupPoint) (geometry.Point2, error) {
-		point, err := lookup(from)
-		if err != nil {
-			return geometry.Point2{}, err
-		}
-		return point.Step(geometry.Direction{DX: offset.X, DY: offset.Y}), nil
-	}, nil
+	return name, locateFrom(from, offset), nil
 }
 
 func parsePoint(coordinates string) (geometry.Point2, error) {
@@ -90,4 +66,40 @@ func parsePoint(coordinates string) (geometry.Point2, error) {
 		return geometry.Point2{}, fmt.Errorf("invalid Y coordinate: %w", err)
 	}
 	return geometry.Point2{X: x, Y: y}, nil
+}
+
+func locateAt(point geometry.Point2) locatePoint {
+	return func(lookupPoint) (geometry.Point2, error) {
+		return point, nil
+	}
+}
+
+func locateFrom(from string, offset geometry.Point2) locatePoint {
+	return func(lookup lookupPoint) (geometry.Point2, error) {
+		point, err := lookup(from)
+		if err != nil {
+			return geometry.Point2{}, err
+		}
+		return point.Step(geometry.Direction{DX: offset.X, DY: offset.Y}), nil
+	}
+}
+
+func locateBetween(name, first, second string) locatePoint {
+	return func(lookup lookupPoint) (geometry.Point2, error) {
+		a, err := lookup(first)
+		if err != nil {
+			return geometry.Point2{}, err
+		}
+		b, err := lookup(second)
+		if err != nil {
+			return geometry.Point2{}, err
+		}
+		if a.X&1 != b.X&1 || a.Y&1 != b.Y&1 {
+			return geometry.Point2{}, fmt.Errorf("midpoint for %q has fractional coordinates", name)
+		}
+		return geometry.Point2{
+			X: a.X/2 + b.X/2 + (a.X%2+b.X%2)/2,
+			Y: a.Y/2 + b.Y/2 + (a.Y%2+b.Y%2)/2,
+		}, nil
+	}
 }
