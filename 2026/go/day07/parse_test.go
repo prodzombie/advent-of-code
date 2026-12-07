@@ -2,6 +2,7 @@ package day07
 
 import (
 	"testing"
+	"time"
 
 	"aoc2026/aoc/geometry"
 )
@@ -60,6 +61,35 @@ func TestParseLineBetween(t *testing.T) {
 	}
 	if name != "Z" || got != (geometry.Point2{X: 122, Y: 460}) {
 		t.Errorf("location = %s at %+v, want Z at 122,460", name, got)
+	}
+}
+
+func TestLocateBetweenStartsBothLookups(t *testing.T) {
+	started := make(chan string, 2)
+	release := make(chan struct{})
+	done := make(chan struct{})
+	go func() {
+		defer close(done)
+		locateBetween("Z", "X", "Y")(func(name string) (geometry.Point2, error) {
+			started <- name
+			<-release
+			return geometry.Point2{}, nil
+		})
+	}()
+	defer func() {
+		close(release)
+		<-done
+	}()
+
+	pending := map[string]bool{"X": true, "Y": true}
+	deadline := time.After(time.Second)
+	for len(pending) > 0 {
+		select {
+		case name := <-started:
+			delete(pending, name)
+		case <-deadline:
+			t.Fatalf("lookups still waiting to start: %v", pending)
+		}
 	}
 }
 

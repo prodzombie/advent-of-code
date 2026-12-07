@@ -86,14 +86,26 @@ func locateFrom(from string, offset geometry.Point2) locatePoint {
 
 func locateBetween(name, first, second string) locatePoint {
 	return func(lookup lookupPoint) (geometry.Point2, error) {
-		a, err := lookup(first)
-		if err != nil {
-			return geometry.Point2{}, err
+		type result struct {
+			point geometry.Point2
+			err   error
 		}
-		b, err := lookup(second)
-		if err != nil {
-			return geometry.Point2{}, err
+		run := func(reference string, reply chan<- result) {
+			point, err := lookup(reference)
+			reply <- result{point: point, err: err}
 		}
+		left, right := make(chan result), make(chan result)
+		go run(first, left)
+		go run(second, right)
+
+		firstResult, secondResult := <-left, <-right
+		if firstResult.err != nil {
+			return geometry.Point2{}, firstResult.err
+		}
+		if secondResult.err != nil {
+			return geometry.Point2{}, secondResult.err
+		}
+		a, b := firstResult.point, secondResult.point
 		if a.X&1 != b.X&1 || a.Y&1 != b.Y&1 {
 			return geometry.Point2{}, fmt.Errorf("midpoint for %q has fractional coordinates", name)
 		}
