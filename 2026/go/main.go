@@ -11,6 +11,7 @@ import (
 	"aoc2026/day04"
 	"aoc2026/day05"
 	"aoc2026/day06"
+	"aoc2026/day07"
 )
 
 var solvers = map[int]func(string) (string, string, error){
@@ -20,6 +21,7 @@ var solvers = map[int]func(string) (string, string, error){
 	4: day04.Solve,
 	5: day05.Solve,
 	6: day06.Solve,
+	7: day07.Solve,
 }
 
 func inputPath(day int) string {
@@ -31,7 +33,7 @@ func main() {
 	flag.Parse()
 	solve, ok := solvers[*day]
 	if !ok || flag.NArg() > 1 {
-		fail("Usage: aoc2026 [-day 1|2|3|4|5|6] [input-path]")
+		fail("Usage: aoc2026 [-day 1|2|3|4|5|6|7] [input-path]")
 	}
 
 	path := inputPath(*day)
