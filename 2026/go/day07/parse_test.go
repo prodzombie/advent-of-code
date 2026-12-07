@@ -62,3 +62,13 @@ func TestParseLineBetween(t *testing.T) {
 		t.Errorf("location = %s at %+v, want Z at 122,460", name, got)
 	}
 }
+
+func TestParseInput(t *testing.T) {
+	definitions, err := parseInput("Y is -2,+8 from X\nX is at 123,456\n")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(definitions) != 2 || definitions["X"] == nil || definitions["Y"] == nil {
+		t.Fatalf("got %d definitions, want functions keyed by X and Y", len(definitions))
+	}
+}

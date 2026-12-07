@@ -6,11 +6,24 @@ import (
 	"strings"
 
 	"aoc2026/aoc/geometry"
+	"aoc2026/aoc/parse"
 )
 
 type lookupPoint func(string) (geometry.Point2, error)
 
 type locatePoint func(lookupPoint) (geometry.Point2, error)
+
+func parseInput(input string) (map[string]locatePoint, error) {
+	definitions := make(map[string]locatePoint)
+	for _, line := range parse.NonEmptyLinesFromString(input) {
+		name, locate, err := parseLine(line)
+		if err != nil {
+			return nil, fmt.Errorf("parse definition %q: %w", line, err)
+		}
+		definitions[name] = locate
+	}
+	return definitions, nil
+}
 
 func parseLine(line string) (string, locatePoint, error) {
 	name, description, ok := strings.Cut(line, " is ")
