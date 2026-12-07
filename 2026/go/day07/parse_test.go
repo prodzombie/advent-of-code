@@ -3,63 +3,64 @@ package day07
 import (
 	"testing"
 	"time"
-
-	"aoc2026/aoc/geometry"
 )
 
 func TestParseLineAt(t *testing.T) {
-	name, locate, err := parseLine("X is at 123,456")
+	clue, err := parseLine("X is at 123,456")
 	if err != nil {
 		t.Fatal(err)
 	}
+	name, locate := clue[0].name, clue[0].locate
 	got, err := locate(nil)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if name != "X" || got != (geometry.Point2{X: 123, Y: 456}) {
+	if name != "X" || got != (locationPoint{X: 123, Y: 456}) {
 		t.Errorf("location = %s at %+v, want X at 123,456", name, got)
 	}
 }
 
 func TestParseLineFrom(t *testing.T) {
-	name, locate, err := parseLine("Y is -2,+8 from X")
+	clue, err := parseLine("Y is -2,+8 from X")
 	if err != nil {
 		t.Fatal(err)
 	}
-	got, err := locate(func(reference string) (geometry.Point2, error) {
+	name, locate := clue[0].name, clue[0].locate
+	got, err := locate(func(reference string) (locationPoint, error) {
 		if reference != "X" {
 			t.Fatalf("lookup = %q, want X", reference)
 		}
-		return geometry.Point2{X: 123, Y: 456}, nil
+		return locationPoint{X: 123, Y: 456}, nil
 	})
 	if err != nil {
 		t.Fatal(err)
 	}
-	if name != "Y" || got != (geometry.Point2{X: 121, Y: 464}) {
+	if name != "Y" || got != (locationPoint{X: 121, Y: 464}) {
 		t.Errorf("location = %s at %+v, want Y at 121,464", name, got)
 	}
 }
 
 func TestParseLineBetween(t *testing.T) {
-	name, locate, err := parseLine("Z is between X and Y")
+	clue, err := parseLine("Z is between X and Y")
 	if err != nil {
 		t.Fatal(err)
 	}
-	got, err := locate(func(reference string) (geometry.Point2, error) {
+	name, locate := clue[0].name, clue[0].locate
+	got, err := locate(func(reference string) (locationPoint, error) {
 		switch reference {
 		case "X":
-			return geometry.Point2{X: 123, Y: 456}, nil
+			return locationPoint{X: 123, Y: 456}, nil
 		case "Y":
-			return geometry.Point2{X: 121, Y: 464}, nil
+			return locationPoint{X: 121, Y: 464}, nil
 		default:
 			t.Fatalf("unexpected lookup %q", reference)
-			return geometry.Point2{}, nil
+			return locationPoint{}, nil
 		}
 	})
 	if err != nil {
 		t.Fatal(err)
 	}
-	if name != "Z" || got != (geometry.Point2{X: 122, Y: 460}) {
+	if name != "Z" || got != (locationPoint{X: 122, Y: 460}) {
 		t.Errorf("location = %s at %+v, want Z at 122,460", name, got)
 	}
 }
@@ -70,10 +71,10 @@ func TestLocateBetweenStartsBothLookups(t *testing.T) {
 	done := make(chan struct{})
 	go func() {
 		defer close(done)
-		locateBetween("Z", "X", "Y")(func(name string) (geometry.Point2, error) {
+		locateBetween("X", "Y")(func(name string) (locationPoint, error) {
 			started <- name
 			<-release
-			return geometry.Point2{}, nil
+			return locationPoint{}, nil
 		})
 	}()
 	defer func() {
@@ -103,16 +104,30 @@ func TestParseInput(t *testing.T) {
 	}
 }
 
+func TestIndexMidpointClueByEveryName(t *testing.T) {
+	index, err := parseInput("F is at 9960,13817\nSHOVEL is between F and C")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(index["SHOVEL"]) != 1 || len(index["C"]) != 1 || len(index["F"]) != 2 {
+		t.Fatal("expected the midpoint clue under SHOVEL, C, and alongside F's direct clue")
+	}
+	midpoint := index["SHOVEL"][0]
+	if index["C"][0] != midpoint || index["F"][1] != midpoint || index["F"][0] == midpoint {
+		t.Fatal("expected all three names to reference the same midpoint clue")
+	}
+}
+
 func TestParseInputRepeatedName(t *testing.T) {
 	definitions, err := parseInput("X is at 123,456\nX is at 121,464")
 	if err != nil {
 		t.Fatal(err)
 	}
-	want := []geometry.Point2{{X: 123, Y: 456}, {X: 121, Y: 464}}
+	want := []locationPoint{{X: 123, Y: 456}, {X: 121, Y: 464}}
 	if len(definitions["X"]) != len(want) {
 		t.Fatalf("got %d definitions for X, want %d", len(definitions["X"]), len(want))
 	}
-	for i, locate := range definitions["X"] {
+	for i, locate := range definitions.candidates("X") {
 		got, err := locate(nil)
 		if err != nil {
 			t.Fatal(err)

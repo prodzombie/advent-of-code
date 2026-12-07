@@ -1,31 +1,101 @@
 package day07
 
 import (
+	"errors"
 	"fmt"
-
-	"aoc2026/aoc/geometry"
 )
 
 type pointReply struct {
-	point geometry.Point2
+	point locationPoint
 	found bool
 	err   error
 }
 
 type pointRequest struct {
-	name  string
-	reply chan<- pointReply
+	requester string
+	name      string
+	reply     chan<- pointReply
 }
 
 type calculatedPoint struct {
 	name  string
-	point geometry.Point2
+	point locationPoint
 	err   error
 }
 
-func serveKnownPoints(seen map[string]geometry.Point2, requests <-chan pointRequest, calculated <-chan calculatedPoint) {
-	// A name is present from its first cache miss until its result arrives.
-	waiters := make(map[string][]chan<- pointReply)
+func seedFrontier(index clueIndex) (map[string]locationPoint, []string, error) {
+	seen := make(map[string]locationPoint)
+	var frontier []string
+	for name, clues := range index {
+		for _, clue := range clues {
+			if len(clue.definitions) != 1 {
+				continue
+			}
+			point, err := clue.definitions[0].locate(nil)
+			if err != nil {
+				return nil, nil, err
+			}
+			seen[name] = point
+			frontier = append(frontier, name)
+			break
+		}
+	}
+	return seen, frontier, nil
+}
+
+func expandFrontier(name string, index clueIndex, seen map[string]locationPoint) ([]string, error) {
+	unknown := errors.New("point not yet known")
+	lookup := func(reference string) (locationPoint, error) {
+		point, ok := seen[reference]
+		if !ok {
+			return locationPoint{}, unknown
+		}
+		return point, nil
+	}
+
+	var added []string
+	for _, clue := range index[name] {
+		for _, def := range clue.definitions {
+			if _, known := seen[def.name]; known {
+				continue
+			}
+			point, err := def.locate(lookup)
+			if errors.Is(err, unknown) {
+				continue
+			}
+			if err != nil {
+				return added, err
+			}
+			seen[def.name] = point
+			added = append(added, def.name)
+		}
+	}
+	return added, nil
+}
+
+func closesWaitCycle(waiters map[string][]pointRequest, requester, target string) bool {
+	visited := make(map[string]bool)
+	var reachesTarget func(string) bool
+	reachesTarget = func(name string) bool {
+		if name == "" || visited[name] {
+			return false
+		}
+		if name == target {
+			return true
+		}
+		visited[name] = true
+		for _, pending := range waiters[name] {
+			if reachesTarget(pending.requester) {
+				return true
+			}
+		}
+		return false
+	}
+	return reachesTarget(requester)
+}
+
+func serveKnownPoints(seen map[string]locationPoint, requests <-chan pointRequest, calculated <-chan calculatedPoint) {
+	waiters := make(map[string][]pointRequest)
 	for {
 		select {
 		case request, ok := <-requests:
@@ -35,10 +105,14 @@ func serveKnownPoints(seen map[string]geometry.Point2, requests <-chan pointRequ
 			point, found := seen[request.name]
 			if !found {
 				if waiting, inProgress := waiters[request.name]; inProgress {
-					waiters[request.name] = append(waiting, request.reply)
+					if closesWaitCycle(waiters, request.requester, request.name) {
+						request.reply <- pointReply{err: fmt.Errorf("lookup of %s by %s would close a wait cycle", request.name, request.requester)}
+						continue
+					}
+					waiters[request.name] = append(waiting, request)
 					continue
 				}
-				waiters[request.name] = nil
+				waiters[request.name] = []pointRequest{request}
 			}
 			request.reply <- pointReply{point: point, found: found}
 		case result, ok := <-calculated:
@@ -50,50 +124,74 @@ func serveKnownPoints(seen map[string]geometry.Point2, requests <-chan pointRequ
 			if found {
 				seen[result.name] = result.point
 			}
-			for _, reply := range waiters[result.name] {
-				reply <- pointReply{point: result.point, found: found, err: result.err}
+			if waiting := waiters[result.name]; len(waiting) > 1 {
+				for _, request := range waiting[1:] {
+					request.reply <- pointReply{point: result.point, found: found, err: result.err}
+				}
 			}
 			delete(waiters, result.name)
 		}
 	}
 }
 
-func cachedLookup(requests chan<- pointRequest, calculated chan<- calculatedPoint, calculate lookupPoint) lookupPoint {
-	return func(name string) (geometry.Point2, error) {
+func cachedLookup(requests chan<- pointRequest, calculated chan<- calculatedPoint, calculate func(string, lookupPoint) (locationPoint, error)) lookupPoint {
+	var lookup func(string, string) (locationPoint, error)
+	lookup = func(requester, name string) (locationPoint, error) {
 		reply := make(chan pointReply)
-		requests <- pointRequest{name: name, reply: reply}
+		requests <- pointRequest{requester: requester, name: name, reply: reply}
 		result := <-reply
 		if result.found || result.err != nil {
 			return result.point, result.err
 		}
 
-		point, err := calculate(name)
+		point, err := calculate(name, func(reference string) (locationPoint, error) {
+			return lookup(name, reference)
+		})
 		calculated <- calculatedPoint{name: name, point: point, err: err}
 		return point, err
 	}
+	return func(name string) (locationPoint, error) {
+		return lookup("", name)
+	}
+}
+
+func resolveFrontier(index clueIndex) (map[string]locationPoint, error) {
+	seen, frontier, err := seedFrontier(index)
+	if err != nil {
+		return nil, err
+	}
+	for head := 0; head < len(frontier); head++ {
+		_, haveShovel := seen["SHOVEL"]
+		_, haveX := seen["X"]
+		if haveShovel && haveX {
+			break
+		}
+		added, err := expandFrontier(frontier[head], index, seen)
+		if err != nil {
+			return seen, err
+		}
+		frontier = append(frontier, added...)
+	}
+	return seen, nil
 }
 
 func Solve(input string) (string, string, error) {
-	definitions, err := parseInput(input)
+	index, err := parseInput(input)
 	if err != nil {
 		return "", "", err
 	}
-	requests := make(chan pointRequest)
-	calculated := make(chan calculatedPoint)
-	go serveKnownPoints(make(map[string]geometry.Point2), requests, calculated)
-	defer close(requests)
-
-	var lookup lookupPoint
-	lookup = cachedLookup(requests, calculated, func(name string) (geometry.Point2, error) {
-		candidates := definitions[name]
-		if len(candidates) != 1 {
-			return geometry.Point2{}, fmt.Errorf("location %q has %d definitions, expected one", name, len(candidates))
-		}
-		return candidates[0](lookup)
-	})
-	shovel, err := lookup("SHOVEL")
+	seen, err := resolveFrontier(index)
 	if err != nil {
 		return "", "", err
 	}
-	return fmt.Sprintf("%d,%d", shovel.X, shovel.Y), "", nil
+	shovel, ok := seen["SHOVEL"]
+	if !ok {
+		return "", "", fmt.Errorf("frontier exhausted before finding SHOVEL")
+	}
+	partOne := shovel.String()
+	x, ok := seen["X"]
+	if !ok {
+		return partOne, "", fmt.Errorf("frontier exhausted before finding X")
+	}
+	return partOne, x.String(), nil
 }
