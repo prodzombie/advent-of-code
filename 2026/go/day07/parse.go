@@ -16,61 +16,52 @@ func (p locationPoint) String() string {
 	return strconv.FormatFloat(p.X, 'f', -1, 64) + "," + strconv.FormatFloat(p.Y, 'f', -1, 64)
 }
 
-type clueKind string
-
-const (
-	atClue      clueKind = "at"
-	fromClue    clueKind = "from"
-	betweenClue clueKind = "between"
-)
-
-type clue struct {
-	kind          clueKind
-	name          string
-	first, second string
-	point         locationPoint
-}
-
-func parseClues(input string) ([]*clue, error) {
-	var clues []*clue
-	for _, line := range parse.NonEmptyLinesFromString(input) {
-		entry, err := parseLine(line)
+func parseEquations(input string) ([]equation, error) {
+	lines := parse.NonEmptyLinesFromString(input)
+	rows := make([]equation, 0, len(lines))
+	for _, line := range lines {
+		row, err := parseLine(line)
 		if err != nil {
 			return nil, fmt.Errorf("parse definition %q: %w", line, err)
 		}
-		clues = append(clues, entry)
+		rows = append(rows, row)
 	}
-	return clues, nil
+	return rows, nil
 }
 
-func parseLine(line string) (*clue, error) {
+func parseLine(line string) (equation, error) {
 	name, description, ok := strings.Cut(line, " is ")
 	if !ok || name == "" {
-		return nil, fmt.Errorf("invalid location: %q", line)
+		return equation{}, fmt.Errorf("invalid location: %q", line)
 	}
 	if coordinates, ok := strings.CutPrefix(description, "at "); ok {
 		point, err := parsePoint(coordinates)
 		if err != nil {
-			return nil, err
+			return equation{}, err
 		}
-		return &clue{kind: atClue, name: name, point: point}, nil
+		return equation{coefficients: map[string]int{name: 1}, rightHandSide: point}, nil
 	}
 	if references, ok := strings.CutPrefix(description, "between "); ok {
 		first, second, ok := strings.Cut(references, " and ")
 		if !ok || first == "" || second == "" {
-			return nil, fmt.Errorf("invalid midpoint location: %q", line)
+			return equation{}, fmt.Errorf("invalid midpoint location: %q", line)
 		}
-		return &clue{kind: betweenClue, name: name, first: first, second: second}, nil
+		coefficients := map[string]int{name: 2}
+		coefficients[first]--
+		coefficients[second]--
+		return equation{coefficients: coefficients}, nil
 	}
 	coordinates, from, ok := strings.Cut(description, " from ")
 	if !ok || from == "" {
-		return nil, fmt.Errorf("invalid offset location: %q", line)
+		return equation{}, fmt.Errorf("invalid offset location: %q", line)
 	}
 	offset, err := parsePoint(coordinates)
 	if err != nil {
-		return nil, err
+		return equation{}, err
 	}
-	return &clue{kind: fromClue, name: name, first: from, point: offset}, nil
+	coefficients := map[string]int{name: 1}
+	coefficients[from]--
+	return equation{coefficients: coefficients, rightHandSide: offset}, nil
 }
 
 func parsePoint(coordinates string) (locationPoint, error) {

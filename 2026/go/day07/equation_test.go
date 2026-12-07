@@ -46,11 +46,10 @@ func TestParseEquationsInInputOrder(t *testing.T) {
 }
 
 func TestAtEquation(t *testing.T) {
-	clue, err := parseLine("A is at 7,3")
+	row, err := parseLine("A is at 7,3")
 	if err != nil {
 		t.Fatal(err)
 	}
-	row := clue.atEquation()
 	if !maps.Equal(row.coefficients, map[string]int{"A": 1}) {
 		t.Errorf("coefficients = %v, want A: +1", row.coefficients)
 	}
@@ -60,11 +59,10 @@ func TestAtEquation(t *testing.T) {
 }
 
 func TestOffsetEquation(t *testing.T) {
-	clue, err := parseLine("B is +4,-2 from A")
+	row, err := parseLine("B is +4,-2 from A")
 	if err != nil {
 		t.Fatal(err)
 	}
-	row := clue.offsetEquation()
 	if !maps.Equal(row.coefficients, map[string]int{"B": 1, "A": -1}) {
 		t.Errorf("coefficients = %v, want B: +1, A: -1", row.coefficients)
 	}
@@ -74,11 +72,10 @@ func TestOffsetEquation(t *testing.T) {
 }
 
 func TestMidpointEquation(t *testing.T) {
-	clue, err := parseLine("M is between A and B")
+	row, err := parseLine("M is between A and B")
 	if err != nil {
 		t.Fatal(err)
 	}
-	row := clue.midpointEquation()
 	if !maps.Equal(row.coefficients, map[string]int{"M": 2, "A": -1, "B": -1}) {
 		t.Errorf("coefficients = %v, want M: +2, A: -1, B: -1", row.coefficients)
 	}
