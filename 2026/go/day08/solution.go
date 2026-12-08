@@ -46,22 +46,16 @@ func sourceIndex(step, blockStart, target int) int {
 
 func blockForIndex(seedLength, target int) (step, blockStart int) {
 	offset := target - seedLength
-	low, high := 1, offset+1
-	blockStart = seedLength
-	for low < high {
-		mid := high - (high-low)/2
-		a, b := mid, mid-1
-		if mid%2 == 0 {
-			a /= 2
-		} else {
-			b /= 2
-		}
-		if b <= offset/a {
-			low = mid
-			blockStart = seedLength + a*b
-		} else {
-			high = mid - 1
-		}
+	step = int((1 + math.Sqrt(1+8*float64(offset))) / 2)
+	// The estimate is at most 2^32, so the product fits in uint64.
+	appended := int(uint64(step) * uint64(step-1) / 2)
+	// Floating-point rounding can put the estimate across a block boundary.
+	if appended > offset {
+		step--
+		appended -= step
+	} else if offset-appended >= step {
+		appended += step
+		step++
 	}
-	return low, blockStart
+	return step, seedLength + appended
 }

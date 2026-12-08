@@ -5,6 +5,16 @@ import (
 	"testing"
 )
 
+func TestBlockBeforeLargeTriangularBoundary(t *testing.T) {
+	const seedLength = 5
+	const nextStep = 1 << 32
+	const boundary = seedLength + (nextStep/2)*(nextStep-1)
+	step, start := blockForIndex(seedLength, boundary-1)
+	if step != nextStep-1 || start != boundary-(nextStep-1) {
+		t.Fatalf("got step %d starting at %d, want step %d starting at %d", step, start, nextStep-1, boundary-(nextStep-1))
+	}
+}
+
 func TestBlockForIndexAtMaxInt(t *testing.T) {
 	const seedLength = 5
 	const wantStep = 1 << 32
