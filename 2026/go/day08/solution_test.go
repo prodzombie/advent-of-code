@@ -1,6 +1,19 @@
 package day08
 
-import "testing"
+import (
+	"math"
+	"testing"
+)
+
+func TestBlockForIndexAtMaxInt(t *testing.T) {
+	const seedLength = 5
+	const wantStep = 1 << 32
+	const wantStart = seedLength + (wantStep/2)*(wantStep-1)
+	step, start := blockForIndex(seedLength, math.MaxInt)
+	if step != wantStep || start != wantStart {
+		t.Fatalf("got step %d starting at %d, want step %d starting at %d", step, start, wantStep, wantStart)
+	}
+}
 
 func TestBlockForIndexAtBoundary(t *testing.T) {
 	for _, tc := range []struct{ target, step, start int }{

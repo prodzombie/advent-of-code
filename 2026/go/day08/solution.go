@@ -45,10 +45,23 @@ func sourceIndex(step, blockStart, target int) int {
 }
 
 func blockForIndex(seedLength, target int) (step, blockStart int) {
-	step, blockStart = 1, seedLength
-	for target-blockStart >= step {
-		blockStart += step
-		step++
+	offset := target - seedLength
+	low, high := 1, offset+1
+	blockStart = seedLength
+	for low < high {
+		mid := high - (high-low)/2
+		a, b := mid, mid-1
+		if mid%2 == 0 {
+			a /= 2
+		} else {
+			b /= 2
+		}
+		if b <= offset/a {
+			low = mid
+			blockStart = seedLength + a*b
+		} else {
+			high = mid - 1
+		}
 	}
-	return step, blockStart
+	return low, blockStart
 }
