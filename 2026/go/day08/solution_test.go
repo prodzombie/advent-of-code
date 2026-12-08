@@ -2,6 +2,35 @@ package day08
 
 import "testing"
 
+func TestBlockForIndexAtBoundary(t *testing.T) {
+	for _, tc := range []struct{ target, step, start int }{
+		{14, 4, 11},
+		{15, 5, 15},
+	} {
+		step, start := blockForIndex(5, tc.target)
+		if step != tc.step || start != tc.start {
+			t.Errorf("blockForIndex(5, %d) = (%d, %d), want (%d, %d)", tc.target, step, start, tc.step, tc.start)
+		}
+	}
+}
+
+func TestSourceIndex(t *testing.T) {
+	if got := sourceIndex(4, 11, 14); got != 3 {
+		t.Errorf("sourceIndex(4, 11, 14) = %d, want 3", got)
+	}
+}
+
+func TestPartTwoExample(t *testing.T) {
+	input := "Seed: abcde\nPassword start: 60\nPassword length: 8\n"
+	_, got, err := Solve(input)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got != "edebcaac" {
+		t.Fatalf("part 2 = %q, want %q", got, "edebcaac")
+	}
+}
+
 func TestSolveExample(t *testing.T) {
 	input := "Seed: abcde\nPassword start: 60\nPassword length: 8\n"
 	got, _, err := Solve(input)
