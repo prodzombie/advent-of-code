@@ -1,6 +1,8 @@
 package day09
 
 import (
+	"slices"
+
 	"aoc2026/aoc/geometry"
 	"aoc2026/aoc/grid"
 	"aoc2026/aoc/parse"
@@ -31,7 +33,24 @@ var shapeEdges = map[rune][4]connection{
 	'F': {forbidden, required, required, forbidden},
 }
 
-func scan(input string) grid.Grid[tile] {
+type tileBoard [][]tile
+
+func (b tileBoard) CellAt(at geometry.Point2) (tile, bool) {
+	if at.Y < 0 || at.Y >= len(b) || at.X < 0 || at.X >= len(b[at.Y]) {
+		return tile{}, false
+	}
+	return b[at.Y][at.X], true
+}
+
+func (b tileBoard) clone() tileBoard {
+	rows := make(tileBoard, len(b))
+	for y, row := range b {
+		rows[y] = slices.Clone(row)
+	}
+	return rows
+}
+
+func scan(input string) tileBoard {
 	lines := parse.NonEmptyLinesFromString(input)
 	kinds := grid.FromLines(lines)
 	rows := make([][]tile, len(lines))
@@ -53,5 +72,5 @@ func scan(input string) grid.Grid[tile] {
 			rows[y] = append(rows[y], t)
 		}
 	}
-	return grid.FromRows(rows)
+	return rows
 }

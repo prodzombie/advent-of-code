@@ -21,19 +21,16 @@ func (p tracePaths) prematureLoop(at, next geometry.Point2) bool {
 	return p.sets.Find(a) == p.sets.Find(b) && p.sets.Size(a) < p.count
 }
 
-func collectPaths(board grid.Grid[tile]) (tracePaths, [][]tile, bool) {
-	width, height := board.Dimensions()
-	paths := tracePaths{width: width, sets: dsu.New(width * height)}
-	rows := make([][]tile, height)
-	closed := false
-	for y := 0; y < height; y++ {
-		for x := 0; x < width; x++ {
+func collectPaths(board tileBoard) (tracePaths, bool) {
+	width := 0
+	for _, row := range board {
+		width = max(width, len(row))
+	}
+	paths := tracePaths{width: width, sets: dsu.New(width * len(board))}
+	cycleTile := -1
+	for y, row := range board {
+		for x, t := range row {
 			at := geometry.Point2{X: x, Y: y}
-			t, ok := board.CellAt(at)
-			if !ok {
-				break
-			}
-			rows[y] = append(rows[y], t)
 			if t.kind == '#' {
 				continue
 			}
@@ -45,39 +42,37 @@ func collectPaths(board grid.Grid[tile]) (tracePaths, [][]tile, bool) {
 				next := at.Step(direction)
 				neighbor, ok := board.CellAt(next)
 				if !ok || neighbor.edges[(i+2)%4] != required {
-					return paths, nil, false
+					return paths, false
 				}
 				if i == 1 || i == 2 {
 					if !paths.sets.Unite(paths.index(at), paths.index(next)) {
-						closed = true
+						cycleTile = paths.index(at)
 					}
 				}
 			}
 		}
 	}
-	if closed {
-		for y, row := range rows {
-			for x, t := range row {
-				if t.kind != '#' && paths.sets.Size(y*width+x) != paths.count {
-					return paths, nil, false
-				}
-			}
-		}
+	// A trace has at most two edges, so a closed component cannot grow.
+	if cycleTile >= 0 && paths.sets.Size(cycleTile) != paths.count {
+		return paths, false
 	}
-	return paths, rows, paths.count > 0
+	return paths, paths.count > 0
 }
 
-func repair(board grid.Grid[tile]) (grid.Grid[tile], bool) {
+func repair(board tileBoard) (tileBoard, bool) {
+	return repairPropagated(propagate(board))
+}
+
+func repairPropagated(board tileBoard) (tileBoard, bool) {
 	for {
-		board = propagate(board)
-		paths, rows, ok := collectPaths(board)
+		paths, ok := collectPaths(board)
 		if !ok {
 			return board, false
 		}
 		var guess geometry.Point2
 		var choices []rune
 		pruned := false
-		for y, row := range rows {
+		for y, row := range board {
 			for x, t := range row {
 				if t.kind != '.' {
 					continue
@@ -85,35 +80,33 @@ func repair(board grid.Grid[tile]) (grid.Grid[tile], bool) {
 				at := geometry.Point2{X: x, Y: y}
 				for i, direction := range grid.CardinalDirections() {
 					if t.edges[i] == undecided && paths.prematureLoop(at, at.Step(direction)) {
-						rows[y][x].edges[i] = forbidden
+						board[y][x].edges[i] = forbidden
 						pruned = true
 					}
 				}
-				var candidates []rune
-				for _, shape := range "|-LJ7F" {
-					if fits(rows[y][x].edges, shapeEdges[shape]) {
-						candidates = append(candidates, shape)
-					}
-				}
+				var buffer [len(pipeShapes)]rune
+				candidates := matchingShapes(board[y][x].edges, buffer[:])
 				if len(candidates) == 0 {
 					return board, false
 				}
 				if choices == nil || len(candidates) < len(choices) {
-					guess, choices = at, candidates
+					guess = at
+					choices = append(choices[:0], candidates...)
 				}
 			}
 		}
 		if pruned {
-			board = grid.FromRows(rows)
+			propagate(board)
 			continue
 		}
 		if choices == nil {
 			return board, true
 		}
 		for _, shape := range choices {
-			t := &rows[guess.Y][guess.X]
+			branch := board.clone()
+			t := &branch[guess.Y][guess.X]
 			t.kind, t.edges = shape, shapeEdges[shape]
-			if solved, ok := repair(grid.FromRows(rows)); ok {
+			if solved, ok := repair(branch); ok {
 				return solved, true
 			}
 		}
