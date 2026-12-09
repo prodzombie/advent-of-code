@@ -46,19 +46,30 @@ func TestDeductionPassReportsChanges(t *testing.T) {
 	}
 }
 
-func TestPartOneExample(t *testing.T) {
-	const input = `...#..
+const exampleInput = `...#..
 ......
 F...F.
 L..7..
 ......
 ...#..
 `
-	got, _, err := Solve(input)
+
+func TestPartOneExample(t *testing.T) {
+	got, _, err := Solve(exampleInput)
 	if err != nil {
 		t.Fatal(err)
 	}
 	if got != "290521" {
 		t.Fatalf("part 1 = %q, want %q", got, "290521")
+	}
+}
+
+func TestPartTwoExample(t *testing.T) {
+	_, got, err := Solve(exampleInput)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got != "662985" {
+		t.Fatalf("part 2 = %q, want %q", got, "662985")
 	}
 }
