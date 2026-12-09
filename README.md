@@ -6,7 +6,7 @@ My Advent of Code solutions, organized by year and language.
 | --- | --- | --- |
 | 2025 | Zig | [Days 1–12](2025/zig/) |
 | 2026 | Haskell | [Days 1–2](2026/haskell/) |
-| 2026 | Go | [Days 1–6](2026/go/) |
+| 2026 | Go | [Days 1–9](2026/go/) |
 
 Each project has its own build and test commands. Download your personal inputs
 from [Advent of Code](https://adventofcode.com/) and use the paths below.
