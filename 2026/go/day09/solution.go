@@ -9,10 +9,7 @@ import (
 )
 
 func Solve(input string) (string, string, error) {
-	board := scan(input)
-	for changed := true; changed; {
-		board, changed = deducePass(board)
-	}
+	board := propagate(scan(input))
 
 	part1 := printTime(board)
 	repaired, ok := repair(board)

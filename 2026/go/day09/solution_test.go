@@ -16,7 +16,7 @@ func TestScanIncidentEdges(t *testing.T) {
 	}
 }
 
-func TestDeductionPass(t *testing.T) {
+func TestDeduceTile(t *testing.T) {
 	for _, tc := range []struct {
 		input string
 		at    geometry.Point2
@@ -26,23 +26,21 @@ func TestDeductionPass(t *testing.T) {
 		{"F.7\n...\n...", geometry.Point2{X: 1}, '-'},
 		{"...\n...\n...", geometry.Point2{X: 1}, '.'},
 	} {
-		board, _ := deducePass(scan(tc.input))
-		got, ok := board.CellAt(tc.at)
+		board := scan(tc.input)
+		before, ok := board.CellAt(tc.at)
+		got := deduceTile(board.CellAt, tc.at, before)
 		if !ok || got.kind != tc.want || got.kind != '.' && got.edges != shapeEdges[tc.want] {
 			t.Errorf("tile at %v after one pass over %q = %+v, want %c", tc.at, tc.input, got, tc.want)
 		}
 	}
 }
 
-func TestDeductionPassReportsChanges(t *testing.T) {
-	board := scan("...\n...\n...")
-	// The corners resolve first, then the sides. Only center edges change on pass three.
-	for i, want := range []bool{true, true, true, false} {
-		next, changed := deducePass(board)
-		if changed != want {
-			t.Fatalf("pass %d: changed = %t, want %t", i+1, changed, want)
-		}
-		board = next
+func TestPropagationPreservesEdgeOnlyDeductions(t *testing.T) {
+	board := propagate(scan("...\n...\n..."))
+	center, ok := board.CellAt(geometry.Point2{X: 1, Y: 1})
+	want := [4]connection{forbidden, forbidden, forbidden, forbidden}
+	if !ok || center.kind != '.' || center.edges != want {
+		t.Fatalf("center after propagation = %+v, want an unresolved tile with four forbidden edges", center)
 	}
 }
 
@@ -53,6 +51,15 @@ L..7..
 ......
 ...#..
 `
+
+func TestPropagationRevisitsTileAfterNeighborChanges(t *testing.T) {
+	board := propagate(scan("....\n....\n...."))
+	at := geometry.Point2{X: 0, Y: 1}
+	got, ok := board.CellAt(at)
+	if !ok || got.kind != '|' || got.edges != shapeEdges['|'] {
+		t.Fatalf("left edge after both corners resolve = %+v, want |", got)
+	}
+}
 
 func TestPartOneExample(t *testing.T) {
 	got, _, err := Solve(exampleInput)

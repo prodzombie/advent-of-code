@@ -5,32 +5,55 @@ import (
 	"aoc2026/aoc/grid"
 )
 
-func deducePass(board grid.Grid[tile]) (grid.Grid[tile], bool) {
+func propagate(board grid.Grid[tile]) grid.Grid[tile] {
 	width, height := board.Dimensions()
 	rows := make([][]tile, height)
-	changed := false
-	for y := 0; y < height; y++ {
+	queue := make([]geometry.Point2, 0)
+	for y := range rows {
+		rows[y] = make([]tile, 0, width)
 		for x := 0; x < width; x++ {
 			at := geometry.Point2{X: x, Y: y}
 			t, ok := board.CellAt(at)
 			if !ok {
 				break
 			}
-			if t.kind == '.' {
-				next := deduceTile(board, at, t)
-				changed = changed || next != t
-				t = next
-			}
 			rows[y] = append(rows[y], t)
+			if t.kind == '.' {
+				queue = append(queue, at)
+			}
 		}
 	}
-	return grid.FromRows(rows), changed
+	cellAt := func(at geometry.Point2) (tile, bool) {
+		if at.Y < 0 || at.Y >= height || at.X < 0 || at.X >= len(rows[at.Y]) {
+			return tile{}, false
+		}
+		return rows[at.Y][at.X], true
+	}
+	for head := 0; head < len(queue); head++ {
+		at := queue[head]
+		before := rows[at.Y][at.X]
+		if before.kind != '.' {
+			continue
+		}
+		after := deduceTile(cellAt, at, before)
+		rows[at.Y][at.X] = after
+		for i, direction := range grid.CardinalDirections() {
+			if before.edges[i] == after.edges[i] {
+				continue
+			}
+			next := at.Step(direction)
+			if neighbor, ok := cellAt(next); ok && neighbor.edges[(i+2)%4] == undecided {
+				queue = append(queue, next)
+			}
+		}
+	}
+	return grid.FromRows(rows)
 }
 
-func deduceTile(board grid.Grid[tile], at geometry.Point2, t tile) tile {
+func deduceTile(cellAt func(geometry.Point2) (tile, bool), at geometry.Point2, t tile) tile {
 	for i, direction := range grid.CardinalDirections() {
 		if t.edges[i] == undecided {
-			if neighbor, ok := board.CellAt(at.Step(direction)); ok {
+			if neighbor, ok := cellAt(at.Step(direction)); ok {
 				t.edges[i] = neighbor.edges[(i+2)%4]
 			}
 		}

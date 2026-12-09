@@ -69,9 +69,7 @@ func collectPaths(board grid.Grid[tile]) (tracePaths, [][]tile, bool) {
 
 func repair(board grid.Grid[tile]) (grid.Grid[tile], bool) {
 	for {
-		for changed := true; changed; {
-			board, changed = deducePass(board)
-		}
+		board = propagate(board)
 		paths, rows, ok := collectPaths(board)
 		if !ok {
 			return board, false
