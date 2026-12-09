@@ -1,5 +1,28 @@
 package day09
 
+import (
+	"strconv"
+
+	"aoc2026/aoc/geometry"
+)
+
 func Solve(input string) (string, string, error) {
-	return "", "", nil
+	board := scan(input)
+	for changed := true; changed; {
+		board, changed = deducePass(board)
+	}
+
+	baseTime := map[rune]int64{'|': 2, '-': 3, 'F': 5, '7': 7, 'L': 11, 'J': 13}
+	var total int64
+	width, height := board.Dimensions()
+	for y := 0; y < height; y++ {
+		for x := 0; x < width; x++ {
+			t, ok := board.CellAt(geometry.Point2{X: x, Y: y})
+			if !ok {
+				break
+			}
+			total += baseTime[t.kind] * int64(t.printingFactor)
+		}
+	}
+	return strconv.FormatInt(total, 10), "", nil
 }
